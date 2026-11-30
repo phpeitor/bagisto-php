@@ -62,27 +62,54 @@
                 
                         options: {
                             aspectRatio: this.aspectRatio,
-                            
+
+                            // Metadatape look: hairline grid, flat ticks, ink tooltip (admin-ux.css).
+                            datasets: {
+                                bar: { borderRadius: 4, borderSkipped: false, maxBarThickness: 14 },
+                            },
+
                             plugins: {
                                 legend: {
                                     display: false
                                 },
+
+                                tooltip: {
+                                    backgroundColor: '#26251E',
+                                    titleColor: '#FFF',
+                                    bodyColor: '#E6E5E0',
+                                    padding: 10,
+                                    cornerRadius: 10,
+                                    displayColors: false,
+                                    titleFont: { family: 'Geist', weight: '500' },
+                                    bodyFont: { family: 'Geist Mono' },
+                                },
                             },
-                            
+
                             scales: {
                                 x: {
                                     beginAtZero: true,
-
-                                    border: {
-                                        dash: [8, 4],
-                                    }
+                                    grid: { display: false },
+                                    border: { color: document.documentElement.classList.contains('dark') ? '#374151' : '#E6E5E0' },
+                                    ticks: {
+                                        color: '#807D72',
+                                        font: { family: 'Geist Mono', size: 10 },
+                                        maxRotation: 0,
+                                        autoSkip: true,
+                                        maxTicksLimit: 6,
+                                    },
                                 },
 
                                 y: {
                                     beginAtZero: true,
-                                    border: {
-                                        dash: [8, 4],
-                                    }
+                                    grace: '10%',
+                                    border: { display: false },
+                                    grid: { color: document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,.06)' : '#EFEEE8' },
+                                    ticks: {
+                                        color: '#807D72',
+                                        font: { family: 'Geist Mono', size: 10 },
+                                        maxTicksLimit: 5,
+                                        precision: 0,
+                                    },
                                 }
                             }
                         }

@@ -92,6 +92,36 @@ return [
     ],
 
     'dashboard' => [
+
+        'ux' => [
+
+            'kicker' => 'Store overview',
+
+            'vs-previous' => 'vs. previous period',
+
+            'vs-yesterday' => 'vs. yesterday',
+
+            'pending-collection' => 'Awaiting payment',
+
+            'no-orders-today' => 'No orders yet today. They will show up here as they come in.',
+
+            'no-data' => 'No data in this period',
+
+            'store-stats-note' => 'For the selected period',
+            'col-product' => 'Product',
+            'col-price' => 'Price',
+            'col-stock' => 'Stock',
+            'col-actions' => 'Actions',
+            'edit' => 'Edit',
+            'empty-top-products' => 'No sales in this period yet',
+            'empty-top-products-text' => 'Best-selling products will show up here with their revenue.',
+            'go-catalog' => 'Go to catalog',
+            'empty-top-customers' => 'No customers with purchases yet',
+            'empty-top-customers-text' => 'Once someone buys, your best customers will show up here.',
+            'go-customers' => 'Go to customers',
+
+        ],
+
         'index' => [
             'add-customer' => 'Add Customer',
             'add-product' => 'Add Product',
@@ -362,6 +392,7 @@ return [
             ],
 
             'view' => [
+                'order-items' => 'Order Items',
                 'amount-per-unit' => ':amount Per Unit x :qty Quantity',
                 'billing-address' => 'Billing Address',
                 'cancel' => 'Cancel',
@@ -4708,6 +4739,7 @@ return [
     'components' => [
         'layouts' => [
             'header' => [
+                'logo-label' => 'Go to dashboard',
                 'account-title' => 'Account',
                 'app-version' => 'Version : :version',
                 'logout' => 'Logout',

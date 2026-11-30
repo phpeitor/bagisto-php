@@ -57,27 +57,15 @@
                     </a>
                 </div>
 
-                <div
-                    class="flex flex-col gap-8 p-4"
-                    v-else
-                >
-                    <div class="grid justify-center justify-items-center gap-3.5 py-2.5">
-                        <!-- Placeholder Image -->
-                        <img
-                            src="{{ bagisto_asset('images/empty-placeholders/customers.svg') }}"
-                            class="h-20 w-20 dark:mix-blend-exclusion dark:invert"
-                        />
+                <div class="ux-empty-mini ux-empty-mini--flat" v-else>
+                    <span class="ux-empty-mini__icon icon-customer-2" aria-hidden="true"></span>
 
-                        <!-- Add Variants Information -->
-                        <div class="flex flex-col items-center">
-                            <p class="text-base font-semibold text-gray-400">
-                                @lang('admin::app.dashboard.index.add-customer')
-                            </p>
+                    <div>
+                        <p class="ux-empty-mini__title">@lang('admin::app.dashboard.ux.empty-top-customers')</p>
 
-                            <p class="text-gray-400">
-                                @lang('admin::app.dashboard.index.customer-info')
-                            </p>
-                        </div>
+                        <p class="ux-empty-mini__text">@lang('admin::app.dashboard.ux.empty-top-customers-text')</p>
+
+                        <a class="ux-empty-mini__link" href="{{ route('admin.customers.customers.index') }}">@lang('admin::app.dashboard.ux.go-customers') →</a>
                     </div>
                 </div>
             </div>

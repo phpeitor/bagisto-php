@@ -12,19 +12,7 @@
 
             <!-- Form -->
             <div class="adm-login__form" data-adm-card>
-                @if ($logo = core()->getConfigData('general.design.admin_logo.logo_image'))
-                    <img
-                        class="adm-login__logo h-10 w-[110px]"
-                        src="{{ Storage::url($logo) }}"
-                        alt="{{ config('app.name') }}"
-                    />
-                @else
-                    <img
-                        class="adm-login__logo w-max"
-                        src="{{ bagisto_asset('images/logo.svg') }}"
-                        alt="{{ config('app.name') }}"
-                    />
-                @endif
+                <x-admin::brand-logo class="adm-login__logo" :height="40" />
 
                 <h1 data-kicker="@lang('admin::app.users.sessions.kicker-login')" class="adm-login__title">
                     @lang('admin::app.users.sessions.title')

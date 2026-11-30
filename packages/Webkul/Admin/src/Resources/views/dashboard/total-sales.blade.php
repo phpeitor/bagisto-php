@@ -42,12 +42,16 @@
                     </div>
                 </div>
 
-                <!-- Bar Chart -->
+                <!-- Bar Chart (with an empty-state note when the period has no data) -->
+                <div class="ux-chart" :class="{ 'is-empty': ! report.statistics.over_time.some(point => Number(point.total) > 0) }">
+                    <p class="ux-chart__empty">@lang('admin::app.dashboard.ux.no-data')</p>
+
                 <x-admin::charts.bar
                     ::labels="chartLabels"
                     ::datasets="chartDatasets"
                     ::aspect-ratio="1.41"
                 />
+                </div>
             </div>
         </template>
     </script>
@@ -72,8 +76,8 @@
                 chartDatasets() {
                     return [{
                         data: this.report.statistics.over_time.map(({ total }) => total),
-                        barThickness: 6,
-                        backgroundColor: '#598de6',
+                        
+                        backgroundColor: document.documentElement.classList.contains('dark') ? '#E6E5E0' : '#26251E',
                     }];
                 }
             },

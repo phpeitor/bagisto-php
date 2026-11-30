@@ -12,21 +12,12 @@
         </i>
 
         <!-- Logo -->
-        <a href="{{ route('admin.dashboard.index') }}" class="flex-shrink-0">
-            @if ($logo = core()->getConfigData('general.design.admin_logo.logo_image'))
-                <img
-                    class="h-8 w-auto sm:h-10"
-                    src="{{ Storage::url($logo) }}"
-                    alt="{{ config('app.name') }}"
-                />
-            @else
-                <img
-                    src="{{ request()->cookie('dark_mode') ? bagisto_asset('images/dark-logo.svg') : bagisto_asset('images/logo.svg') }}"
-                    class="h-8 w-auto sm:h-10"
-                    id="logo-image"
-                    alt="{{ config('app.name') }}"
-                />
-            @endif
+        <a
+            href="{{ route('admin.dashboard.index') }}"
+            class="flex-shrink-0 rounded-md px-1"
+            aria-label="@lang('admin::app.components.layouts.header.logo-label')"
+        >
+            <x-admin::brand-logo :height="34" />
         </a>
 
         <!-- Mega Search Bar Vue Component -->
@@ -148,20 +139,12 @@
     <!-- Drawer Header -->
     <x-slot:header>
         <div class="flex items-center justify-between">
-            @if ($logo = core()->getConfigData('general.design.admin_logo.logo_image'))
-                <img
-                    src="{{ Storage::url($logo) }}"
-                    class="h-8 w-auto sm:h-10"
-                    alt="{{ config('app.name') }}"
-                />
-            @else
-                <img
-                    src="{{ request()->cookie('dark_mode') ? bagisto_asset('images/dark-logo.svg') : bagisto_asset('images/logo.svg') }}"
-                    class="h-8 w-auto sm:h-10"
-                    id="logo-image"
-                    alt="{{ config('app.name') }}"
-                />
-            @endif
+            <a
+                href="{{ route('admin.dashboard.index') }}"
+                aria-label="@lang('admin::app.components.layouts.header.logo-label')"
+            >
+                <x-admin::brand-logo :height="32" />
+            </a>
         </div>
     </x-slot>
 

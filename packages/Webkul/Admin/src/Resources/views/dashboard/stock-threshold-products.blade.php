@@ -16,89 +16,82 @@
 
         <!-- Total Sales Section -->
         <template v-else>
-            <!-- Stock Threshold Products Details -->
+            <!-- Stock Threshold Products: compact table, lowest stock first (admin-ux.css) -->
             <div
-                class="box-shadow rounded"
+                class="ux-table-card"
                 v-if="report.statistics.length"
             >
-                <!-- Single Product -->
-                <div
-                    class="relative"
-                    v-for="product in report.statistics"
-                >
-                    <div class="row grid grid-cols-2 gap-y-6 border-b bg-white p-4 transition-all hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-950 max-sm:grid-cols-[1fr_auto]">
-                        <div class="flex gap-2.5">
-                            <template v-if="product.image">
-                                <div class="">
+                <table class="ux-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@lang('admin::app.dashboard.ux.col-product')</th>
+                            <th scope="col" class="ux-num">@lang('admin::app.dashboard.ux.col-price')</th>
+                            <th scope="col" class="ux-num">@lang('admin::app.dashboard.ux.col-stock')</th>
+                            <th scope="col"><span class="sr-only">@lang('admin::app.dashboard.ux.col-actions')</span></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr
+                            v-for="product in [...report.statistics].sort((a, b) => Number(a.total_qty) - Number(b.total_qty))"
+                            :key="product.id"
+                        >
+                            <td>
+                                <div class="ux-table__product">
                                     <img
-                                        class="max-h-[65px] min-h-[65px] min-w-[65px] max-w-[65px] rounded"
+                                        v-if="product.image"
+                                        class="ux-table__thumb"
                                         :src="product.image"
+                                        alt=""
+                                        loading="lazy"
                                     >
+
+                                    <span v-else class="ux-table__thumb ux-table__thumb--empty icon-image" aria-hidden="true"></span>
+
+                                    <span class="ux-table__names">
+                                        <a
+                                            class="ux-table__name"
+                                            :href="'{{ route('admin.catalog.products.edit', ':replace') }}'.replace(':replace', product.id)"
+                                            v-text="product.name"
+                                        ></a>
+
+                                        <span class="ux-table__sku" v-text="product.sku"></span>
+                                    </span>
                                 </div>
-                            </template>
+                            </td>
 
-                            <template v-else>
-                                <div class="relative h-[65px] max-h-[65px] w-full max-w-[65px] overflow-hidden rounded border border-dashed border-gray-300 dark:border-gray-800 dark:mix-blend-exclusion dark:invert">
-                                    <img src="{{ bagisto_asset('images/product-placeholders/front.svg')}}">
+                            <td class="ux-num" v-text="product.formatted_price"></td>
 
-                                    <p class="absolute bottom-1.5 w-full text-center text-[6px] font-semibold text-gray-400">
-                                        @lang('admin::app.dashboard.index.product-image')
-                                    </p>
-                                </div>
-                            </template>
+                            <td class="ux-num">
+                                <span
+                                    class="ux-pill"
+                                    :class="Number(product.total_qty) <= {{ (int) core()->getConfigData('catalog.inventory.stock_options.out_of_stock_threshold') }} ? 'ux-pill--bad' : (Number(product.total_qty) < 10 ? 'ux-pill--warn' : 'ux-pill--ok')"
+                                    v-text="product.total_qty"
+                                ></span>
+                            </td>
 
-                            <div class="flex flex-col gap-1.5">
-                                <!-- Product Name -->
-                                <p class="text-base font-semibold text-gray-800 dark:text-white">
-                                    @{{ product.name }}
-                                </p>
-
-                                <!-- Product SKU -->
-                                <p class="text-gray-600 dark:text-gray-300">
-                                    @{{ "@lang('admin::app.dashboard.index.sku', ['sku' => ':replace'])".replace(':replace', product.sku) }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-1.5">
-                            <div class="flex flex-col gap-1.5">
-                                <!-- Product Price -->
-                                <p class="text-base font-semibold text-gray-800 dark:text-white">
-                                    @{{ product.formatted_price }}
-                                </p>
-
-                                <!-- Total Product Stock -->
-                                <p :class="[product.total_qty > {{ core()->getConfigData('catalog.inventory.stock_options.out_of_stock_threshold') }} ? 'text-emerald-500' : 'text-red-500']">
-                                    @{{ "@lang('admin::app.dashboard.index.total-stock', ['total_stock' => ':replace'])".replace(':replace', product.total_qty) }}
-                                </p>
-                            </div>
-
-                            <!-- View More Icon -->
-                            <a :href="'{{ route('admin.catalog.products.edit', ':replace') }}'.replace(':replace', product.id)">
-                                <span class="icon-sort-right rtl:icon-sort-left cursor-pointer p-1.5 text-2xl hover:rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 ltr:ml-1 rtl:mr-1"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                            <td class="ux-table__action">
+                                <a
+                                    :href="'{{ route('admin.catalog.products.edit', ':replace') }}'.replace(':replace', product.id)"
+                                    :aria-label="'@lang('admin::app.dashboard.ux.edit') ' + product.name"
+                                >
+                                    @lang('admin::app.dashboard.ux.edit')
+                                    <span class="icon-sort-right rtl:icon-sort-left" aria-hidden="true"></span>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
-            <!-- Empty Product Design -->
-            <div
-                class="box-shadow rounded"
-                v-else
-            >
-                <div class="grid justify-center justify-items-center gap-3.5 px-2.5 py-10">
-                    <img src="{{ bagisto_asset('images/icon-add-product.svg') }}" class="h-20 w-20 dark:mix-blend-exclusion dark:invert">
-                    
-                    <div class="flex flex-col items-center">
-                        <p class="text-base font-semibold text-gray-400">
-                            @lang('admin::app.dashboard.index.empty-threshold')
-                        </p>
-    
-                        <p class="text-gray-400">
-                            @lang('admin::app.dashboard.index.empty-threshold-description')
-                        </p>
-                    </div>
+            <!-- Empty: nothing under the threshold -->
+            <div class="ux-empty-mini" v-else>
+                <span class="ux-empty-mini__icon icon-done" aria-hidden="true"></span>
+
+                <div>
+                    <p class="ux-empty-mini__title">@lang('admin::app.dashboard.index.empty-threshold')</p>
+
+                    <p class="ux-empty-mini__text">@lang('admin::app.dashboard.index.empty-threshold-description')</p>
                 </div>
             </div>
         </template>

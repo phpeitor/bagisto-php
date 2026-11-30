@@ -92,6 +92,36 @@ return [
     ],
 
     'dashboard' => [
+
+        'ux' => [
+
+            'kicker' => 'Resumen de la tienda',
+
+            'vs-previous' => 'vs. periodo anterior',
+
+            'vs-yesterday' => 'vs. ayer',
+
+            'pending-collection' => 'Pendiente de cobro',
+
+            'no-orders-today' => 'Todavía no hay pedidos hoy. Aparecerán aquí en cuanto entren.',
+
+            'no-data' => 'Sin datos en este periodo',
+
+            'store-stats-note' => 'Del periodo elegido',
+            'col-product' => 'Producto',
+            'col-price' => 'Precio',
+            'col-stock' => 'Stock',
+            'col-actions' => 'Acciones',
+            'edit' => 'Editar',
+            'empty-top-products' => 'Aún no hay ventas en este periodo',
+            'empty-top-products-text' => 'Los productos más vendidos aparecerán aquí con sus ingresos.',
+            'go-catalog' => 'Ver catálogo',
+            'empty-top-customers' => 'Aún no hay clientes con compras',
+            'empty-top-customers-text' => 'Cuando alguien compre, verás aquí a tus mejores clientes.',
+            'go-customers' => 'Ver clientes',
+
+        ],
+
         'index' => [
             'add-customer' => 'Agregar Cliente',
             'add-product' => 'Agregar Producto',
@@ -362,6 +392,7 @@ return [
             ],
 
             'view' => [
+                'order-items' => 'Artículos del pedido',
                 'amount-per-unit' => ':amount Por Unidad x :qty Cantidad',
                 'billing-address' => 'Dirección de Facturación',
                 'cancel' => 'Cancelar',
@@ -4708,6 +4739,7 @@ return [
     'components' => [
         'layouts' => [
             'header' => [
+                'logo-label' => 'Ir al panel',
                 'account-title' => 'Cuenta',
                 'app-version' => 'Versión : :version',
                 'logout' => 'Cerrar Sesión',
