@@ -15,7 +15,10 @@
 @php
     $prefix = 'shop::app.customers.auth.'.$mode;
 
-    $logoUrl = core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg');
+    // Real store categories for the chips over the mascot (links, not plain labels).
+    $uxCategories = app(\Webkul\Category\Repositories\CategoryRepository::class)
+        ->getVisibleCategoryTree(core()->getCurrentChannel()->root_category_id)
+        ->take(4);
 
     // trans() returns the key itself (a string) when a locale lacks these lists.
     $terminalLines = is_array($lines = trans($prefix.'.terminal')) ? $lines : [];
@@ -39,14 +42,9 @@
             <a
                 href="{{ route('shop.home.index') }}"
                 class="auth-aside__logo"
-                aria-label="{{ config('app.name') }}"
+                aria-label="Metadatape Store"
             >
-                <img
-                    src="{{ $logoUrl }}"
-                    alt="{{ config('app.name') }}"
-                    width="131"
-                    height="29"
-                >
+                <x-shop::brand-logo :height="26" />
             </a>
 
             <div class="auth-aside__body">
@@ -74,8 +72,8 @@
                         </video>
 
                         <ul class="auth-chips" aria-label="@lang('shop::app.customers.auth.categories')">
-                            @foreach ((array) trans('shop::app.customers.auth.chips') as $chip)
-                                <li>{{ $chip }}</li>
+                            @foreach ($uxCategories as $category)
+                                <li><a href="{{ $category->url }}">{{ $category->name }}</a></li>
                             @endforeach
                         </ul>
                     </div>
@@ -117,14 +115,9 @@
         <a
             href="{{ route('shop.home.index') }}"
             class="auth-main__logo"
-            aria-label="{{ config('app.name') }}"
+            aria-label="Metadatape Store"
         >
-            <img
-                src="{{ $logoUrl }}"
-                alt="{{ config('app.name') }}"
-                width="131"
-                height="29"
-            >
+            <x-shop::brand-logo :height="24" />
         </a>
 
         <div class="auth-card" data-auth-card>

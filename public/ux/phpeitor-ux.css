@@ -1708,3 +1708,23 @@ input:checked ~ .ux-co-option { border-color: var(--ux-ink) !important; box-shad
     .ux-hero__copy > div > * { animation: none; }
     .ux-hero.is-running .ux-hero__seg.is-on span { animation: none; transform: scaleX(1); }
 }
+
+/* Auth pages: SVG wordmark (ink + orange dot) and category chips as links */
+.auth-aside__logo { display: inline-flex; }
+
+/* The card's own logo only shows when the brand panel is hidden (< 1024px) */
+@media (max-width: 1023px) { .auth-main__logo { display: inline-flex; } }
+.auth-aside__logo svg, .auth-main__logo svg { display: block; }
+
+.auth-chips li { padding: 0 !important; }
+
+.auth-chips a {
+    display: block;
+    padding: 4px 11px;
+    border-radius: inherit;
+    color: inherit;
+    transition: color .2s ease, background-color .2s ease;
+}
+
+.auth-chips li:has(a:hover), .auth-chips li:has(a:focus-visible) { border-color: var(--ux-ink) !important; background: var(--ux-ink) !important; }
+.auth-chips a:hover, .auth-chips a:focus-visible { color: #FFF; outline: none; }
