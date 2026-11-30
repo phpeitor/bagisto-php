@@ -1457,6 +1457,8 @@ return [
             'search-btn' => 'Search',
         ],
 
+        'social-continue' => 'Continue with :provider',
+
         'search-kicker' => 'Search',
 
         'category' => [
