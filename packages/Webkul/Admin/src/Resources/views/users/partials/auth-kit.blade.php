@@ -191,6 +191,168 @@
         </style>
 @endPushOnce
 
+{{--
+    Store look (same language as public/ux/phpeitor-ux.css on metadatape.com):
+    Geist / Geist Mono, bone canvas with dot grid, hairlines, ink pill buttons,
+    orange accent. Selectors start with .adm-login so they win over the page's
+    own @push('styles') blocks that load later.
+--}}
+@pushOnce('styles')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+
+    <style>
+        .adm-login {
+            --ink: #26251E;
+            --body: #5A5852;
+            --muted: #807D72;
+            --line: #E6E5E0;
+            --line-soft: #EFEEE8;
+            --line-strong: #CFCDC4;
+            --canvas: #F7F7F4;
+            --canvas-soft: #FAFAF7;
+            --accent: #F54E00;
+            --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 1px 1px, rgba(38, 37, 30, .08) 1px, transparent 0) 0 0 / 20px 20px,
+                var(--canvas);
+        }
+
+        .adm-login *, .adm-login *::before, .adm-login *::after { font-family: inherit; }
+        .adm-login [class^="icon-"], .adm-login [class*=" icon-"] { font-family: "bagisto-admin" !important; }
+        .adm-login__glow { display: none; }
+
+        .adm-login .adm-login__card {
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: 0 40px 80px -56px rgba(38, 37, 30, .55);
+        }
+
+        .adm-login .adm-stage { border-left: 1px solid var(--line); }
+
+        .adm-login .adm-login__form { padding: 40px 38px 34px; }
+
+        /* Mono kicker above the title: "/ PANEL DE ADMINISTRACIÓN" */
+        .adm-login .adm-login__title {
+            font-size: 30px;
+            font-weight: 400;
+            line-height: 1.1;
+            letter-spacing: -.035em;
+            color: var(--ink);
+        }
+
+        .adm-login .adm-login__title::before {
+            content: attr(data-kicker);
+            display: block;
+            margin-bottom: 12px;
+            font: 500 11px var(--mono);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .adm-login .adm-lead { font-size: 14.5px; color: var(--body); }
+        .adm-login .adm-lead strong { font-family: var(--mono); font-size: 13.5px; font-weight: 500; color: var(--ink); }
+
+        /* Fields */
+        .adm-login label { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+
+        .adm-login input[type="email"],
+        .adm-login input[type="password"],
+        .adm-login input[type="text"] {
+            min-height: 46px;
+            padding: 11px 14px;
+            border: 1px solid var(--line) !important;
+            border-radius: 12px !important;
+            font-size: 14.5px;
+            color: var(--ink) !important;
+            background: var(--canvas-soft) !important;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+
+        .adm-login input[type="email"]:focus,
+        .adm-login input[type="password"]:focus,
+        .adm-login input[type="text"]:focus {
+            border-color: var(--ink) !important;
+            background: #FFF !important;
+            box-shadow: 0 0 0 4px var(--line-soft);
+            outline: none;
+        }
+
+        .adm-login .\!border-red-600 { border-color: #D92D20 !important; }
+        .adm-login #visibilityIcon { right: 12px; font-size: 20px; color: var(--muted); }
+
+        /* Inline error */
+        .adm-login .adm-error { border-color: #F5C2BD; border-radius: 12px; color: #9F1F14; background: #FDF3F2; }
+
+        /* Primary: ink pill */
+        .adm-login .adm-submit {
+            min-height: 46px;
+            padding: 10px 22px;
+            border: 1px solid var(--ink);
+            border-radius: 999px;
+            font-weight: 500;
+            color: #FFF;
+            background: var(--ink);
+        }
+
+        .adm-login .adm-submit:hover { background: #000; box-shadow: 0 12px 24px -14px rgba(38, 37, 30, .8); }
+        .adm-login .adm-submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .adm-login .adm-submit.is-ok { border-color: #15803D; background: #15803D; }
+
+        /* Links: ink, underlined on hover */
+        .adm-login .adm-login__actions a,
+        .adm-login .adm-back,
+        .adm-login a.text-blue-600 {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--ink) !important;
+            text-decoration: underline;
+            text-decoration-color: var(--line-strong);
+            text-underline-offset: 3px;
+            transition: text-decoration-color .2s ease;
+        }
+
+        .adm-login .adm-login__actions a:hover,
+        .adm-login .adm-back:hover,
+        .adm-login a.text-blue-600:hover { text-decoration-color: var(--ink); }
+
+        /* Secondary (resend / change e-mail): hairline pill */
+        .adm-login .adm-ghost { min-height: 42px; border-color: var(--line-strong); border-radius: 999px; font-weight: 500; color: var(--ink); }
+        .adm-login .adm-ghost:hover:not([disabled]) { border-color: var(--ink); background: #FFF; }
+        .adm-login .adm-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .adm-login .adm-ghost[disabled] { font-family: var(--mono); font-size: 12.5px; color: var(--muted); background: var(--canvas-soft); }
+
+        .adm-login .adm-note { font-family: var(--mono); font-size: 11.5px; letter-spacing: .02em; color: var(--muted); }
+
+        /* "Sent" step */
+        .adm-login .adm-sent__icon { border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--canvas-soft); }
+
+        /* Footer line */
+        .adm-login .adm-login__powered { font-family: var(--mono); font-size: 11.5px; letter-spacing: .02em; color: var(--muted); }
+        .adm-login .adm-login__powered a { color: var(--ink) !important; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+
+        .adm-login .adm-login__logo { margin-bottom: 26px; }
+
+        @media (max-width: 480px) {
+            .adm-login .adm-login__actions { flex-direction: column-reverse; align-items: stretch; gap: 16px; }
+            .adm-login .adm-login__actions a { align-self: center; }
+            .adm-login .adm-login__actions .adm-submit { width: 100%; }
+        }
+
+        @media (max-width: 820px) {
+            .adm-login .adm-stage { border-left: 0; border-bottom: 1px solid var(--line); }
+            .adm-login .adm-login__form { padding: 28px 22px 26px; }
+            .adm-login .adm-login__title { font-size: 26px; }
+        }
+    </style>
+@endPushOnce
+
 @pushOnce('scripts')
     <script>
         (function () {

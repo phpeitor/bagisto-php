@@ -3,6 +3,8 @@
 return [
     'users' => [
         'sessions' => [
+            'kicker-login'  => 'Panel de administración',
+            'kicker-forgot' => 'Panel de administración · Acceso',
             'email' => 'Dirección de Correo Electrónico',
             'forget-password-link' => '¿Olvidaste tu Contraseña?',
             'loading' => 'Ingresando…',

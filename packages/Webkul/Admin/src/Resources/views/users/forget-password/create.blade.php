@@ -38,7 +38,7 @@
                     data-fp-step="form"
                     @if ($sentTo) hidden @endif
                 >
-                    <h1 class="adm-login__title !mb-2">
+                    <h1 data-kicker="@lang('admin::app.users.sessions.kicker-forgot')" class="adm-login__title !mb-2">
                         @lang('admin::app.users.forget-password.create.title')
                     </h1>
 
@@ -130,7 +130,7 @@
                         </span>
                     </div>
 
-                    <h1 class="adm-login__title !mb-2">
+                    <h1 data-kicker="@lang('admin::app.users.sessions.kicker-forgot')" class="adm-login__title !mb-2">
                         @lang('admin::app.users.forget-password.create.sent-title')
                     </h1>
 

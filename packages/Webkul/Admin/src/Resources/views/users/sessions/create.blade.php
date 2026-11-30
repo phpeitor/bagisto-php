@@ -26,7 +26,7 @@
                     />
                 @endif
 
-                <h1 class="adm-login__title">
+                <h1 data-kicker="@lang('admin::app.users.sessions.kicker-login')" class="adm-login__title">
                     @lang('admin::app.users.sessions.title')
                 </h1>
 
