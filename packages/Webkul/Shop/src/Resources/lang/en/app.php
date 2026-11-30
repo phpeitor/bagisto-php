@@ -2,6 +2,53 @@
 
 return [
     'customers' => [
+        'auth' => [
+            'login' => [
+                'title'    => 'Your templates, one click away.',
+                'subtitle' => 'Sign in to download your purchases and track your orders.',
+                'loading'  => 'Signing in…',
+                'success'  => 'Welcome!',
+                'terminal' => [
+                    '$ phpeitor login',
+                    '→ Checking credentials…',
+                    '✓ Your downloads are waiting',
+                ],
+                'benefits' => [
+                    'Your downloadable products always available in your account',
+                    'Order history and invoices in one place',
+                    'Secure payments with card, Yape or PayPal',
+                ],
+            ],
+
+            'register' => [
+                'title'    => 'Start building faster.',
+                'subtitle' => 'Create your free account and get templates ready for your projects.',
+                'loading'  => 'Creating your account…',
+                'terminal' => [
+                    '$ phpeitor create-account',
+                    '→ Setting up your space…',
+                    '✓ Ready to download your templates',
+                ],
+                'benefits' => [
+                    'Download your products as soon as the payment is confirmed',
+                    'Wishlist and product comparison',
+                    'Secure payments with card, Yape or PayPal',
+                ],
+            ],
+
+            'categories'    => 'Store categories',
+            'chips'         => ['Admin Templates', 'UI Templates', 'SaaS', 'eCommerce'],
+            'secure-note'   => 'Encrypted connection · Your data is protected',
+            'or-continue'   => 'or continue with',
+            'show-password' => 'Show password',
+            'hide-password' => 'Hide password',
+            'caps-lock'     => 'Caps Lock is on',
+            'strength-hint' => 'Use 8 or more characters, with uppercase, numbers and symbols.',
+            'strength'      => ['', 'Very weak', 'Weak', 'Good', 'Strong'],
+            'match-ok'      => 'Passwords match',
+            'match-bad'     => 'Passwords do not match',
+        ],
+
         'forgot-password' => [
             'already-sent' => 'Already Password Reset Mail Sent.',
             'back' => 'Back to sign In ?',
@@ -880,7 +927,7 @@ return [
     ],
 
     'search' => [
-        'title' => 'These are results for : :query',
+        'title' => 'Results for «:query»',
         'suggest' => 'Search instead for',
         'results' => 'Search results',
 
@@ -1368,4 +1415,78 @@ return [
             'tracking-number' => 'Tracking Number : :tracking_number',
         ],
     ],
+
+    'ux' => [
+        'flow' => [
+            'title'   => 'How to buy',
+            'label'   => 'Purchase flow: choose, pay and download',
+            'step-1'  => ['title' => 'Pick your template', 'text' => 'Browse our categories'],
+            'step-2'  => ['title' => 'Pay securely', 'text' => 'Yape, card or PayPal'],
+            'step-3'  => ['title' => 'Download instantly', 'text' => 'From your account, anytime'],
+            'file'    => 'template.zip',
+        ],
+        'loading' => 'Loading products…',
+
+        'auth' => [
+            'kicker-login'  => 'Customers',
+            'kicker-signup' => 'New account',
+        ],
+
+        'hero' => [
+            'kicker' => 'Metadatape Store · Templates + AI',
+            'title' => 'Templates and software ready for production.',
+            'text' => 'Admin, UI, SaaS and eCommerce on Laravel. Pay, download and ship today.',
+            'cta-primary' => 'Browse templates',
+            'cta-secondary' => 'See the Elephpant',
+            'label' => 'Highlights',
+            'go-to' => 'Go to slide :n',
+            'pause' => 'Pause carousel',
+            'play' => 'Play carousel',
+        ],
+
+        'empty' => [
+            'cart-kicker' => 'Cart',
+            'cart-text'   => 'Browse our Admin, UI, SaaS and eCommerce templates, or take home the handmade Elephpant.',
+            'cart-cta'    => 'Browse products',
+            'categories'  => 'Categories',
+        ],
+
+        'error' => [
+            'kicker'     => 'Error :code',
+            'search'     => 'Search a template…',
+            'search-btn' => 'Search',
+        ],
+
+        'search-kicker' => 'Search',
+
+        'category' => [
+            'breadcrumb' => 'Breadcrumb',
+            'home'       => 'Home',
+        ],
+
+        'product' => [
+            'digital'  => 'Digital download',
+            'includes' => 'Includes',
+            'physical' => 'Handmade',
+            'trust'    => [
+                'download' => 'Instant download',
+                'download-text' => 'Available in your account as soon as payment is confirmed.',
+                'shipping' => 'Free shipping',
+                'shipping-text' => 'Hand-knitted and shipped to your door.',
+                'payment' => 'Secure payment',
+                'payment-text' => 'Card, Yape or PayPal over an encrypted connection.',
+                'support' => '24/7 support',
+                'support-text' => 'We help you by chat and email.',
+            ],
+        ],
+
+        'toast' => [
+            'close'   => 'Dismiss notification',
+            'error'   => 'Something went wrong',
+            'info'    => 'Notice',
+            'success' => 'Done',
+            'warning' => 'Heads up',
+        ],
+    ],
+
 ];

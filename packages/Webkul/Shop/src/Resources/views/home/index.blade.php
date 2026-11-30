@@ -43,6 +43,7 @@
             @case ($customization::IMAGE_CAROUSEL)
                 <!-- Image Carousel -->
                 <x-shop::carousel
+                    :hero="true"
                     :options="$data"
                     aria-label="{{ trans('shop::app.home.index.image-carousel') }}"
                 />
@@ -72,6 +73,11 @@
                     :navigation-link="route('shop.home.index')"
                     aria-label="{{ trans('shop::app.home.index.categories-carousel') }}"
                 />
+
+                <!-- "How to buy" data-flow band, once, right after the categories -->
+                @once
+                    @include('shop::home.partials.purchase-flow')
+                @endonce
 
                 @break
             @case ($customization::PRODUCT_CAROUSEL)

@@ -6,32 +6,48 @@
 />
 
 @pushOnce('scripts')
+    <!--
+        Toast (styles in public/ux/phpeitor-ux.css). It used to disappear after 1 s,
+        too fast to read; now it stays 4.5–7 s depending on the type, pauses while
+        the pointer or focus is on it, and shows the remaining time as a bar.
+    -->
     <script
         type="text/x-template"
         id="v-flash-item-template"
     >
         <div
-            class="flex w-max max-w-[408px] justify-between gap-12 rounded-lg px-5 py-3 max-sm:max-w-80 max-sm:items-center max-sm:gap-2 max-sm:p-3"
-            :style="typeStyles[flash.type]['container']"
+            class="ux-toast"
+            :class="'ux-toast--' + type"
+            :style="{ '--ux-duration': duration + 'ms' }"
+            :role="type === 'error' || type === 'warning' ? 'alert' : 'status'"
+            @mouseenter="pause"
+            @mouseleave="resume"
+            @focusin="pause"
+            @focusout="resume"
         >
-            <p
-                class="flex items-center break-words text-sm"
-                :style="typeStyles[flash.type]['message']"
-            >
-                <span
-                    class="icon-toast-done text-2xl ltr:mr-2.5 rtl:ml-2.5"
-                    :class="iconClasses[flash.type]"
-                    :style="typeStyles[flash.type]['icon']"
-                ></span>
+            <span class="ux-toast__icon" aria-hidden="true">
+                <svg v-if="type === 'success'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg v-else-if="type === 'error'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                <svg v-else-if="type === 'warning'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </span>
 
-                @{{ flash.message }}
-            </p>
+            <div class="ux-toast__body">
+                <p class="ux-toast__title">@{{ titles[type] }}</p>
 
-			<span
-                class="icon-cancel max-h-4 max-w-4 cursor-pointer"
-                :style="typeStyles[flash.type]['icon']"
+                <p class="ux-toast__msg">@{{ flash.message }}</p>
+            </div>
+
+            <button
+                type="button"
+                class="ux-toast__close"
+                aria-label="@lang('shop::app.ux.toast.close')"
                 @click="remove"
-            ></span>
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+
+            <span class="ux-toast__bar" aria-hidden="true"></span>
         </div>
     </script>
 
@@ -43,65 +59,67 @@
 
             data() {
                 return {
-                    iconClasses: {
-                        success: 'icon-toast-done',
+                    titles: @json(trans('shop::app.ux.toast')),
 
-                        error: 'icon-toast-error',
+                    timer: null,
 
-                        warning: 'icon-toast-exclamation-mark',
+                    startedAt: 0,
 
-                        info: 'icon-toast-info',
-                    },
-
-                    typeStyles: {
-                        success: {
-                            container: 'background: #D4EDDA',
-
-                            message: 'color: #155721',
-
-                            icon: 'color: #155721'
-                        },
-
-                        error: {
-                            container: 'background: #F8D7DA',
-
-                            message: 'color: #721C24',
-
-                            icon: 'color: #721C24'
-                        },
-
-                        warning: {
-                            container: 'background: #FFF3CD',
-
-                            message: 'color: #856404',
-
-                            icon: 'color: #856404'
-                        },
-
-                        info: {
-                            container: 'background: #E2E3E5',
-
-                            message: 'color: #383D41',
-
-                            icon: 'color: #383D41'
-                        },
-                    },
+                    remaining: 0,
                 };
             },
 
-            created() {
-                var self = this;
+            computed: {
+                type() {
+                    return ['success', 'error', 'warning', 'info'].includes(this.flash.type)
+                        ? this.flash.type
+                        : 'info';
+                },
 
-                setTimeout(function() {
-                    self.remove()
-                }, 1000)
+                duration() {
+                    return { success: 4500, info: 4500, warning: 6000, error: 7000 }[this.type];
+                },
+            },
+
+            created() {
+                this.remaining = this.duration;
+
+                this.resume();
+            },
+
+            beforeUnmount() {
+                clearTimeout(this.timer);
             },
 
             methods: {
+                pause() {
+                    if (! this.timer) {
+                        return;
+                    }
+
+                    clearTimeout(this.timer);
+
+                    this.timer = null;
+
+                    this.remaining -= Date.now() - this.startedAt;
+                },
+
+                resume() {
+                    if (this.timer) {
+                        return;
+                    }
+
+                    this.startedAt = Date.now();
+
+                    this.timer = setTimeout(() => this.remove(), Math.max(this.remaining, 800));
+                },
+
                 remove() {
-                    this.$emit('onRemove', this.flash)
-                }
-            }
+                    clearTimeout(this.timer);
+
+                    this.$emit('onRemove', this.flash);
+                },
+            },
         });
     </script>
 @endpushOnce

@@ -1,0 +1,1710 @@
+/*
+ * PHPEITOR storefront UX layer — "AI-first editorial" look, same design language
+ * as amvsoft.tech: Geist / Geist Mono, bone canvas, hairlines, numbered mono
+ * labels and one orange accent. Loaded after the prebuilt Tailwind bundle and
+ * the theme-section CSS (components/layouts/index.blade.php), so no rebuild.
+ *
+ *  0. Tokens            4. Header           7. Store theme (type, cards, buttons,
+ *  1. Logo sweep        5. "¿Cómo comprar?"     theme sections, services, footer)
+ *  2. Toasts            6. AI network
+ *  3. Scroll reveal
+ * Everything respects prefers-reduced-motion.
+ */
+
+/* 0. Tokens */
+:root {
+    --ux-ease: cubic-bezier(.22, 1, .36, 1);
+    --ux-navy: #060C3B;
+    --ux-neon: #F43F5E;
+
+    --ux-canvas: #F7F7F4;
+    --ux-canvas-soft: #FAFAF7;
+    --ux-card: #FFFFFF;
+    --ux-ink: #26251E;
+    --ux-body: #5A5852;
+    --ux-muted: #807D72;
+    --ux-muted-soft: #A09C92;
+    --ux-line: #E6E5E0;
+    --ux-line-soft: #EFEEE8;
+    --ux-line-strong: #CFCDC4;
+    --ux-accent: #F54E00;
+    --ux-accent-active: #D04200;
+
+    --ux-sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ux-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* 1. Logo: a band of neon light sweeps once across the OUTER edge of the letters
+      (gradient + SMIL animation in the SVG; the mask hides the seams between
+      letter pieces). Replaces the old infinite dashed loop. */
+.phpeitor-trace,
+.phpeitor-brand-header .phpeitor-trace {
+    fill: none;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-dasharray: none;
+    opacity: 1;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 3px rgba(244, 63, 94, .9));
+    animation: none;
+}
+
+.phpeitor-brandmark .phpeitor-trace { stroke-width: 5; filter: drop-shadow(0 0 8px rgba(244, 63, 94, .9)); }
+
+a:hover > .phpeitor-brand-header use:first-of-type { fill: #0B1460; }
+
+/* 2. Toasts (components/flash-group/item.blade.php) — light card, colored dot */
+.ux-toast {
+    position: relative;
+    display: flex;
+    width: min(380px, calc(100vw - 32px));
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 14px 16px;
+    overflow: hidden;
+    border: 1px solid var(--ux-line);
+    border-radius: 14px;
+    font-family: var(--ux-sans);
+    color: var(--ux-ink);
+    background: var(--ux-card);
+    box-shadow: 0 16px 40px -20px rgba(38, 37, 30, .35), 0 1px 2px rgba(38, 37, 30, .06);
+    pointer-events: auto;
+}
+
+.ux-toast__icon {
+    display: grid;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    color: var(--ux-tone);
+    background: var(--ux-canvas-soft);
+}
+
+.ux-toast__icon svg { width: 14px; height: 14px; }
+
+.ux-toast__body { flex: 1; min-width: 0; padding-top: 1px; }
+
+.ux-toast__title {
+    margin: 0 0 3px;
+    font-family: var(--ux-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ux-muted);
+}
+
+.ux-toast__msg { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ux-ink); overflow-wrap: anywhere; }
+
+.ux-toast__close {
+    display: grid;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin: -2px -2px 0 0;
+    place-items: center;
+    border-radius: 999px;
+    color: var(--ux-muted);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.ux-toast__close:hover { color: var(--ux-ink); background: var(--ux-line-soft); }
+.ux-toast__close:focus-visible { outline: 2px solid var(--ux-line-strong); outline-offset: 1px; }
+.ux-toast__close svg { width: 13px; height: 13px; }
+
+.ux-toast__bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    transform-origin: left;
+    background: var(--ux-tone);
+    animation: ux-toast-bar linear forwards;
+    animation-duration: var(--ux-duration, 4500ms);
+}
+
+.ux-toast:hover .ux-toast__bar,
+.ux-toast:focus-within .ux-toast__bar { animation-play-state: paused; }
+
+.ux-toast--success { --ux-tone: #15803D; }
+.ux-toast--error   { --ux-tone: #D92D20; }
+.ux-toast--warning { --ux-tone: var(--ux-accent); }
+.ux-toast--info    { --ux-tone: var(--ux-ink); }
+
+@keyframes ux-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* 3. Scroll reveal (classes added by phpeitor-ux.js only to content below the fold) */
+.ux-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity .7s var(--ux-ease), transform .7s var(--ux-ease);
+    transition-delay: var(--ux-delay, 0ms);
+}
+
+.ux-reveal.is-in { opacity: 1; transform: none; }
+
+/* Product cards: quiet lift + hairline darkens on hover */
+.ux-card {
+    overflow: hidden;
+    border: 1px solid var(--ux-line);
+    border-radius: 16px !important;
+    background: var(--ux-card);
+    transition: transform .35s var(--ux-ease), border-color .35s ease, box-shadow .35s var(--ux-ease) !important;
+}
+
+@media (hover: hover) {
+    .ux-card:hover { transform: translateY(-3px); border-color: var(--ux-line-strong); box-shadow: 0 18px 40px -28px rgba(38, 37, 30, .45) !important; }
+}
+
+/* 4. Header: bone canvas, hairline; frosted once the page scrolls */
+header.sticky { transition: background-color .3s ease, box-shadow .3s ease, backdrop-filter .3s ease; }
+
+/* The blur lives on a ::before layer: backdrop-filter on <header> itself would make it
+   the containing block of its position:fixed children (cart drawer, mobile menu) and
+   clip them to the header's 80px once the page is scrolled. */
+header.sticky.ux-scrolled {
+    background: transparent !important;
+    box-shadow: 0 1px 0 var(--ux-line) !important;
+}
+
+header.sticky::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background: rgba(247, 247, 244, .86);
+    backdrop-filter: saturate(1.2) blur(14px);
+    -webkit-backdrop-filter: saturate(1.2) blur(14px);
+    pointer-events: none;
+    transition: opacity .3s ease;
+}
+
+header.sticky.ux-scrolled::before { opacity: 1; }
+
+/* =====================================================================
+ * 5. "¿Cómo comprar?" (home/partials/purchase-flow.blade.php)
+ *    Three white step cards on hairlines; an orange signal travels between them.
+ * ===================================================================== */
+.ux-flow { margin-top: 72px; }
+.ux-flow__title { margin: 0 0 28px; }
+
+.ux-flow__panel {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.ux-flow__steps { display: flex; align-items: stretch; margin: 0; padding: 0; list-style: none; }
+
+.ux-flow__node {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid var(--ux-line);
+    border-radius: 16px;
+    color: var(--ux-body);
+    background: var(--ux-card);
+    animation: ux-flow-node 6s ease-in-out infinite;
+    animation-delay: calc(var(--n) * 2s);
+}
+
+@keyframes ux-flow-node {
+    0%, 30%, 100% { border-color: var(--ux-line); box-shadow: none; }
+    8%, 22% { border-color: var(--ux-line-strong); box-shadow: 0 18px 40px -28px rgba(38, 37, 30, .5); }
+}
+
+/* Mono step label, like "/ 01" on amvsoft */
+.ux-flow__step {
+    order: -2;
+    margin-bottom: 18px;
+    font-family: var(--ux-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--ux-muted);
+}
+
+.ux-flow__step::before { content: "/ 0"; }
+
+.ux-flow__icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    color: var(--ux-ink);
+    background: var(--ux-canvas-soft);
+    transition: color .3s ease, border-color .3s ease;
+}
+
+.ux-flow__node:hover .ux-flow__icon { color: var(--ux-accent); border-color: var(--ux-line-strong); }
+.ux-flow__icon svg { width: 16px; height: 16px; }
+
+.ux-flow__node strong { font-family: var(--ux-sans); font-size: 20px; font-weight: 500; letter-spacing: -.02em; color: var(--ux-ink); }
+.ux-flow__text { font-size: 14px; color: var(--ux-body); }
+
+.ux-flow__cats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 18px; }
+
+/* Category chips; the highlight walks across them (Admin → UI → SaaS → eCommerce) */
+.ux-flow__cats a {
+    overflow: hidden;
+    padding: 5px 8px;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    font-family: var(--ux-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .02em;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ux-ink);
+    background: var(--ux-canvas-soft);
+    transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+    animation: ux-flow-pick 6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 1.5s);
+}
+
+.ux-flow__cats a:hover,
+.ux-flow__cats a:focus-visible { border-color: var(--ux-ink); color: #FFF; background: var(--ux-ink); animation: none; }
+.ux-flow__cats a:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+
+@keyframes ux-flow-pick {
+    0%, 22%, 100% { border-color: var(--ux-line); }
+    6%, 16% { border-color: var(--ux-accent); color: var(--ux-accent-active); }
+}
+
+.ux-flow__pay { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+
+.ux-flow__pay b {
+    padding: 4px 10px;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    font-family: var(--ux-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: var(--ux-ink);
+    background: var(--ux-canvas-soft);
+}
+
+.ux-flow__pay b.is-yape { border-color: #742284; color: #742284; background: #FBF5FC; }
+
+.ux-flow__file { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-family: var(--ux-mono); font-size: 11.5px; color: var(--ux-muted); }
+.ux-flow__file em { font-style: normal; white-space: nowrap; }
+.ux-flow__bar { flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--ux-line-soft); }
+
+.ux-flow__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ux-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: ux-flow-download 6s ease-in-out 4s infinite;
+}
+
+@keyframes ux-flow-download { 0% { transform: scaleX(0); } 25%, 90% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+
+/* Link between steps: hairline + orange signal */
+.ux-flow__link {
+    position: relative;
+    flex: 0 0 56px;
+    align-self: center;
+    height: 1px;
+    background: var(--ux-line-strong);
+}
+
+.ux-flow__link span {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--ux-accent);
+    box-shadow: 0 0 0 4px rgba(245, 78, 0, .12);
+    animation: ux-flow-spark 2s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+
+.ux-flow__link span + span { animation-delay: 1s; }
+
+@keyframes ux-flow-spark {
+    0% { left: 0; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+}
+
+@media (max-width: 768px) {
+    .ux-flow { margin-top: 44px; padding: 0 16px; }
+    .ux-flow__title { margin-bottom: 18px; }
+    .ux-flow__steps { flex-direction: column; }
+    .ux-flow__node { padding: 18px; }
+    .ux-flow__step { margin-bottom: 10px; }
+    .ux-flow__link { flex-basis: 28px; width: 1px; height: auto; }
+    .ux-flow__link span { top: 0; left: 50%; margin: -3.5px 0 0 -3.5px; animation-name: ux-flow-spark-v; }
+
+    @keyframes ux-flow-spark-v {
+        0% { top: 0; opacity: 0; }
+        15% { opacity: 1; }
+        85% { opacity: 1; }
+        100% { top: 100%; opacity: 0; }
+    }
+}
+
+/* =====================================================================
+ * 6. AI network ("¡Prepárate para algo nuevo!"). The theme HTML has
+ *    <div data-ux-ai-net>; phpeitor-ux.js draws the SVG. Light, ink + orange.
+ * ===================================================================== */
+.ux-ai-net {
+    position: relative;
+    width: 100%;
+    max-width: 632px;
+    aspect-ratio: 632 / 510;
+    overflow: hidden;
+    direction: ltr;
+    border: 1px solid var(--ux-line);
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 1px 1px, rgba(38, 37, 30, .09) 1px, transparent 0) 0 0 / 18px 18px,
+        var(--ux-canvas-soft);
+}
+
+.inline-col-image-wrapper .ux-ai-net { width: 632px; max-width: 100%; }
+.ux-ai-net svg { display: block; width: 100%; height: 100%; }
+
+.ux-ai-net .edge { stroke: var(--ux-line-strong); stroke-width: 1; opacity: .7; }
+.ux-ai-net .edge.is-hot { stroke: var(--ux-accent); opacity: 1; transition: stroke .3s ease; }
+.ux-ai-net .node { fill: var(--ux-card); stroke: var(--ux-ink); stroke-width: 1.5; transition: fill .35s ease, stroke .35s ease; }
+.ux-ai-net .node.is-hot { fill: var(--ux-accent); stroke: var(--ux-accent); }
+.ux-ai-net .pulse { fill: var(--ux-accent); }
+
+.ux-ai-net .chip rect { fill: var(--ux-card); stroke: var(--ux-line); }
+.ux-ai-net .chip text { font: 500 13px var(--ux-mono); letter-spacing: .02em; fill: var(--ux-ink); }
+.ux-ai-net .chip.out rect { fill: var(--ux-ink); stroke: none; }
+.ux-ai-net .chip.out text { font-family: var(--ux-sans); font-size: 14px; fill: #FFF; }
+
+.ux-ai-net .core { fill: var(--ux-ink); }
+.ux-ai-net .ring { fill: none; stroke: var(--ux-accent); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ux-ai-ring 2.4s ease-out infinite; }
+.ux-ai-net .ring + .ring { animation-delay: 1.2s; }
+
+@keyframes ux-ai-ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
+
+.ux-ai-net .status { font: 500 11.5px var(--ux-mono); letter-spacing: .08em; text-transform: uppercase; fill: var(--ux-muted); }
+.ux-ai-net .status tspan.pct { fill: var(--ux-accent); }
+.ux-ai-net .track { fill: var(--ux-line-soft); }
+.ux-ai-net .fill { fill: var(--ux-ink); }
+
+/* =====================================================================
+ * 7. Store theme
+ * ===================================================================== */
+body,
+.font-poppins,
+button,
+input,
+select,
+textarea {
+    font-family: var(--ux-sans) !important;
+}
+
+/* The Bagisto bundle sets Poppins on every element (*{font-family:Poppins});
+   let them inherit Geist from body instead. Icon fonts keep their class rule. */
+*, *::before, *::after { font-family: inherit; }
+
+body { color: var(--ux-ink); background: var(--ux-canvas); -webkit-font-smoothing: antialiased; }
+#main.bg-white { background: var(--ux-canvas) !important; }
+
+/* Titles: DM Serif → Geist, tight tracking, ink */
+.font-dmserif,
+body .home-offer h1,
+body .top-collection-header,
+body .top-collection-header h2,
+body .top-collection-card h3,
+body .section-title,
+body .section-title h2,
+body .collection-card-wrapper .single-collection-card .overlay-text,
+body .inline-col-wrapper .inline-col-content-wrapper .inline-col-title {
+    font-family: var(--ux-sans) !important;
+    font-weight: 400 !important;
+    letter-spacing: -.035em;
+    color: var(--ux-ink) !important;
+}
+
+body .top-collection-header h2,
+body .section-title h2 { font-size: clamp(34px, 4.4vw, 58px) !important; line-height: 1.08 !important; }
+
+body .inline-col-wrapper .inline-col-content-wrapper .inline-col-title { font-size: clamp(30px, 3.8vw, 50px) !important; line-height: 1.1 !important; }
+
+body .inline-col-wrapper .inline-col-content-wrapper .inline-col-description {
+    font-family: var(--ux-sans) !important;
+    font-size: 17px !important;
+    line-height: 1.6;
+    color: var(--ux-body) !important;
+}
+
+/* Numbered mono labels before each home section title: "01 ·", "02 ·" … */
+#main { counter-reset: ux-section; }
+
+#main h2.font-dmserif::before,
+#main .ux-flow__title::before,
+#main .top-collection-header h2::before,
+#main .section-title h2::before,
+#main .inline-col-title::before {
+    counter-increment: ux-section;
+    content: counter(ux-section, decimal-leading-zero);
+    display: block;
+    margin-bottom: 14px;
+    font-family: var(--ux-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: .1em;
+    color: var(--ux-muted);
+}
+
+#main .ux-flow__title,
+#main h2.font-dmserif { font-size: clamp(26px, 2.6vw, 34px) !important; letter-spacing: -.03em; }
+
+/* Header + nav + search */
+header:not(.ux-scrolled),
+header:not(.ux-scrolled) .bg-white { background-color: var(--ux-canvas) !important; }
+header.ux-scrolled .bg-white:not([class*="fixed"]):not(.fixed *) { background-color: transparent !important; }
+header .border, header .border-b { border-color: var(--ux-line) !important; }
+header.shadow-sm, header .shadow-gray { box-shadow: none !important; }
+
+header a.uppercase {
+    font-size: 14px;
+    font-weight: 450;
+    letter-spacing: -.005em;
+    text-transform: none !important;
+    color: var(--ux-body);
+    transition: color .2s ease;
+}
+
+header a.uppercase:hover { color: var(--ux-ink); }
+
+header input[name="query"] {
+    border: 1px solid var(--ux-line) !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    background: var(--ux-card) !important;
+}
+
+header input[name="query"]:focus { border-color: var(--ux-line-strong) !important; box-shadow: 0 0 0 4px var(--ux-line-soft) !important; }
+
+/* Offer band → mono ticker on hairlines */
+body .home-offer {
+    border-top: 1px solid var(--ux-line);
+    border-bottom: 1px solid var(--ux-line);
+    background: var(--ux-canvas-soft) !important;
+}
+
+body .home-offer h1 {
+    padding: 16px 0 !important;
+    font-family: var(--ux-mono) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: .1em !important;
+    text-transform: uppercase;
+}
+
+/* Product cards: image on soft canvas, mono price, mono badges */
+[data-ux-card] > div:first-child { background: var(--ux-canvas-soft); }
+[data-ux-card] .bg-white { background: var(--ux-card) !important; }
+[data-ux-card] p { color: var(--ux-ink); }
+
+[data-ux-card] .font-semibold,
+[data-ux-card] [class*="price"] {
+    font-family: var(--ux-mono) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    letter-spacing: -.01em;
+}
+
+[data-ux-card] p.absolute.top-1\.5 {
+    padding: 3px 9px !important;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px !important;
+    font-family: var(--ux-mono);
+    font-size: 10.5px !important;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ux-ink) !important;
+    background: rgba(255, 255, 255, .92) !important;
+    backdrop-filter: blur(6px);
+}
+
+[data-ux-card] p.absolute.top-1\.5.bg-red-600 { border-color: var(--ux-accent); color: #FFF !important; background: var(--ux-accent) !important; }
+
+/* Buttons: ink pill (primary) / hairline pill (secondary) */
+.primary-button {
+    border: 1px solid var(--ux-ink) !important;
+    border-radius: 999px !important;
+    font-family: var(--ux-sans) !important;
+    font-weight: 500 !important;
+    color: #FFF !important;
+    background: var(--ux-ink) !important;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.primary-button:hover { background: #000 !important; transform: translateY(-1px); }
+
+.secondary-button {
+    border: 1px solid var(--ux-line-strong) !important;
+    border-radius: 999px !important;
+    font-family: var(--ux-sans) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: var(--ux-ink) !important;
+    background: var(--ux-card) !important;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.secondary-button:hover { border-color: var(--ux-ink) !important; transform: translateY(-1px); }
+
+/* Carousel arrows next to the section titles */
+#main .icon-arrow-left-stylish,
+#main .icon-arrow-right-stylish {
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid var(--ux-line-strong);
+    border-radius: 999px;
+    font-size: 20px;
+    color: var(--ux-ink);
+    background: var(--ux-card);
+    transition: border-color .2s ease;
+}
+
+#main .icon-arrow-left-stylish:hover,
+#main .icon-arrow-right-stylish:hover { border-color: var(--ux-ink); }
+
+/* Centre the glyph without overriding Bagisto's "hidden on mobile" classes */
+@media (min-width: 768px) {
+    #main .icon-arrow-left-stylish:not(.hidden),
+    #main .icon-arrow-right-stylish:not(.hidden) { display: inline-grid; }
+}
+
+/* Mobile cards: Bagisto drops the info padding below 1180px */
+@media (max-width: 1179px) {
+    [data-ux-card] > div:nth-child(2) { padding: 10px 12px 14px !important; }
+}
+
+/* Theme sections: cards on hairlines */
+body .top-collection-card,
+body .collection-card-wrapper .single-collection-card img { border: 1px solid var(--ux-line); }
+
+/* AI section list → hairline rows with an orange dot */
+body .ia-menu li {
+    padding: 13px 16px 13px 36px !important;
+    border: 1px solid var(--ux-line);
+    border-radius: 12px !important;
+    font-family: var(--ux-sans) !important;
+    font-size: 15px !important;
+    color: var(--ux-ink) !important;
+    background: var(--ux-card) !important;
+    box-shadow: none !important;
+}
+
+body .ia-menu li::before {
+    content: "" !important;
+    left: 16px !important;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ux-accent);
+}
+
+body .ia-menu li:hover { border-color: var(--ux-ink); color: #FFF !important; background: var(--ux-ink) !important; transform: translateX(4px) !important; }
+
+/* Services strip (above the footer) */
+.icon-download, .icon-truck, .icon-gdpr-safe, .icon-support,
+.icon-product, .icon-dollar-sign {
+    border-color: var(--ux-line-strong) !important;
+    color: var(--ux-ink) !important;
+    background: var(--ux-card) !important;
+}
+
+/* Services items sit on the canvas, no white boxes; titles in Geist */
+.container .flex.items-center.gap-5.bg-white { background: transparent !important; }
+.container .flex.items-center.gap-5.bg-white p.font-dmserif { font-size: 15px !important; font-weight: 500 !important; letter-spacing: -.01em; }
+
+/* Footer: bone canvas + hairlines */
+footer.bg-lightOrange { border-top: 1px solid var(--ux-line); background: var(--ux-canvas) !important; }
+footer .bg-\[\#F1EADF\] { border-top: 1px solid var(--ux-line); background: var(--ux-canvas-soft) !important; }
+footer .phpeitor-brandmark { background: var(--ux-canvas) !important; }
+footer a, footer p, footer li { color: var(--ux-body); }
+footer a:hover { color: var(--ux-ink); }
+
+/* Newsletter: Geist statement (no italic serif) + pill field */
+footer p.italic.text-navyBlue {
+    font-size: clamp(22px, 2.2vw, 28px) !important;
+    font-style: normal !important;
+    font-weight: 400;
+    line-height: 1.2 !important;
+    letter-spacing: -.03em;
+    color: var(--ux-ink) !important;
+}
+
+footer form input[type="email"],
+footer form input[name="email"] {
+    border: 1px solid var(--ux-line) !important;
+    border-radius: 999px !important;
+    background: var(--ux-card) !important;
+    box-shadow: none !important;
+}
+
+footer form button {
+    border-radius: 999px !important;
+    font-weight: 500 !important;
+    color: #FFF !important;
+    background: var(--ux-ink) !important;
+}
+
+/* 8. Tooltip (phpeitor-ux.js replaces native title="" with this) */
+.ux-tip {
+    position: fixed;
+    z-index: 10050;
+    max-width: 240px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font: 500 12px/1.35 var(--ux-sans);
+    letter-spacing: -.005em;
+    color: #FFF;
+    background: var(--ux-ink);
+    box-shadow: 0 10px 24px -12px rgba(38, 37, 30, .55);
+    opacity: 0;
+    transform: translateY(3px);
+    pointer-events: none;
+    transition: opacity .14s ease, transform .14s var(--ux-ease);
+}
+
+.ux-tip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: var(--ux-tip-x, 50%);
+    margin-left: -5px;
+    border: 5px solid transparent;
+    border-top-color: var(--ux-ink);
+}
+
+.ux-tip.is-below { transform: translateY(-3px); }
+.ux-tip.is-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--ux-ink); }
+.ux-tip.is-on { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ux-tip { transition: none; transform: none; }
+    .phpeitor-trace { display: none; }
+    .ux-reveal { opacity: 1; transform: none; transition: none; }
+    .ux-card, .ux-card:hover { transition: none; transform: none; }
+    .ux-toast__bar { animation: none; }
+    .ux-flow__node, .ux-flow__cats a, .ux-flow__bar span, .ux-ai-net .ring { animation: none; }
+    .ux-flow__bar span { transform: scaleX(1); }
+    .ux-flow__link span, .ux-ai-net .pulse { display: none; }
+}
+
+/* =====================================================================
+ * 9. Category page (categories/view.blade.php, toolbar, filters)
+ * ===================================================================== */
+.ux-cat-head { margin-top: 40px; margin-bottom: 8px; }
+
+.ux-cat-head__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ux-mono);
+    font-size: 11.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ux-muted);
+}
+
+.ux-cat-head__crumbs a { color: var(--ux-muted); transition: color .2s ease; }
+.ux-cat-head__crumbs a:hover { color: var(--ux-ink); }
+.ux-cat-head__crumbs [aria-current] { color: var(--ux-ink); }
+.ux-cat-head__crumbs span[aria-hidden] { color: var(--ux-line-strong); }
+
+.ux-cat-head__title {
+    margin: 16px 0 0;
+    font-size: clamp(34px, 4.2vw, 56px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -.035em;
+    color: var(--ux-ink);
+}
+
+.ux-cat-head__lead { max-width: 640px; margin-top: 14px; font-size: 17px; line-height: 1.6; color: var(--ux-body); }
+
+/* Sort / per-page selects → compact pills */
+.ux-select {
+    width: auto !important;
+    max-width: none !important;
+    gap: 8px !important;
+    padding: 8px 12px 8px 16px !important;
+    border: 1px solid var(--ux-line) !important;
+    border-radius: 999px !important;
+    font-size: 13.5px !important;
+    white-space: nowrap;
+    color: var(--ux-ink);
+    background: var(--ux-card) !important;
+}
+
+.ux-select:hover, .ux-select:focus { border-color: var(--ux-line-strong) !important; }
+.ux-select .icon-arrow-down { font-size: 18px !important; color: var(--ux-muted); }
+
+/* Grid / list view toggles */
+#main .icon-listing, #main .icon-listing-fill,
+#main .icon-grid-view, #main .icon-grid-view-fill { font-size: 22px !important; color: var(--ux-muted); transition: color .2s ease; }
+#main .icon-listing-fill, #main .icon-grid-view-fill, #main .icon-listing:hover, #main .icon-grid-view:hover { color: var(--ux-ink); }
+
+/* Filters panel: no white boxes, mono section labels, ink slider */
+.panel-side .bg-white, .panel-side .rounded-lg.bg-white { background: transparent !important; }
+.panel-side > div:first-child p { font-size: 15px !important; font-weight: 500 !important; }
+.panel-side .border-b, .panel-side .border-zinc-200 { border-color: var(--ux-line) !important; }
+
+.panel-side [class*="accordion"] p.text-lg,
+.panel-side p.text-lg.font-semibold {
+    font-family: var(--ux-mono);
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ux-muted);
+}
+
+.panel-side .icon-uncheck, .panel-side .icon-check-box { color: var(--ux-ink) !important; }
+.panel-side input[type="text"] { border-color: var(--ux-line) !important; border-radius: 999px !important; background: var(--ux-card); }
+
+/* =====================================================================
+ * 10. Customer sign-in / sign-up (components/auth/shell.blade.php)
+ *     Same light editorial look; the mascot video and logic are untouched.
+ * ===================================================================== */
+.auth-shell {
+    --auth-navy: var(--ux-ink);
+    --auth-navy-2: var(--ux-ink);
+    --auth-accent: var(--ux-ink);
+    background: var(--ux-canvas) !important;
+}
+
+.auth-aside {
+    border-right: 1px solid var(--ux-line);
+    color: var(--ux-body) !important;
+    background:
+        radial-gradient(circle at 1px 1px, rgba(38, 37, 30, .08) 1px, transparent 0) 0 0 / 20px 20px,
+        var(--ux-canvas-soft) !important;
+}
+
+.auth-aurora { display: none; }
+.auth-aside__logo img { filter: none !important; }
+
+.auth-aside__title,
+.auth-card h1 {
+    font-family: var(--ux-sans) !important;
+    font-weight: 400 !important;
+    letter-spacing: -.035em;
+    color: var(--ux-ink) !important;
+}
+
+.auth-aside__title::before,
+.auth-card h1::before {
+    display: block;
+    margin-bottom: 14px;
+    font-family: var(--ux-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ux-muted);
+}
+
+.auth-aside__title::before { content: "Metadatape Store"; }
+.auth-card h1::before { content: "/ " attr(data-ux-kicker); }
+.auth-card h1:not([data-ux-kicker])::before { content: none; }
+
+.auth-aside__subtitle { color: var(--ux-body) !important; }
+
+.auth-stage { border: 1px solid var(--ux-line); box-shadow: 0 30px 60px -40px rgba(38, 37, 30, .5) !important; }
+
+.auth-chips li {
+    border-color: var(--ux-line) !important;
+    font-family: var(--ux-mono);
+    font-size: 11px !important;
+    letter-spacing: .02em;
+    color: var(--ux-ink) !important;
+    background: rgba(255, 255, 255, .9) !important;
+    text-shadow: none !important;
+}
+
+.auth-benefits li { color: var(--ux-body) !important; }
+
+.auth-benefits svg {
+    color: #FFF !important;
+    background: var(--ux-ink) !important;
+    box-shadow: none !important;
+}
+
+.auth-aside__foot { font-family: var(--ux-mono); font-size: 11.5px !important; letter-spacing: .04em; color: var(--ux-muted) !important; }
+
+.auth-terminal { border-color: var(--ux-line) !important; background: var(--ux-ink) !important; box-shadow: 0 30px 60px -40px rgba(38, 37, 30, .6) !important; }
+
+.auth-card {
+    border: 1px solid var(--ux-line) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 30px 60px -48px rgba(38, 37, 30, .45) !important;
+}
+
+.auth-card .auth-lead { color: var(--ux-body) !important; }
+.auth-card label { color: var(--ux-ink); }
+
+.auth-card input[type="email"],
+.auth-card input[type="password"],
+.auth-card input[type="text"] {
+    border-color: var(--ux-line) !important;
+    background: var(--ux-card) !important;
+    color: var(--ux-ink) !important;
+}
+
+.auth-card input[type="email"]:focus,
+.auth-card input[type="password"]:focus,
+.auth-card input[type="text"]:focus {
+    border-color: var(--ux-ink) !important;
+    box-shadow: 0 0 0 4px var(--ux-line-soft) !important;
+}
+
+.auth-submit {
+    border-radius: 999px !important;
+    background: var(--ux-ink) !important;
+    box-shadow: none !important;
+}
+
+.auth-submit:hover { background: #000 !important; }
+.auth-submit.is-ok { background: #15803D !important; }
+.auth-submit:focus-visible { outline-color: var(--ux-accent) !important; }
+
+.auth-divider { font-family: var(--ux-mono); font-size: 11px !important; letter-spacing: .08em; text-transform: uppercase; color: var(--ux-muted) !important; }
+.auth-divider::before, .auth-divider::after { background: var(--ux-line) !important; }
+
+.auth-social a { border-color: var(--ux-line) !important; border-radius: 999px !important; }
+.auth-social a:hover { border-color: var(--ux-ink) !important; box-shadow: none !important; }
+
+.auth-switch { color: var(--ux-body) !important; }
+.auth-switch a { color: var(--ux-ink) !important; }
+.auth-switch a::after { background: var(--ux-accent) !important; }
+.auth-link { color: var(--ux-ink) !important; }
+.auth-link:hover { color: var(--ux-accent-active) !important; }
+.auth-main__copy { font-family: var(--ux-mono); font-size: 11px !important; letter-spacing: .02em; color: var(--ux-muted) !important; }
+
+/* =====================================================================
+ * 11. Skeletons (Bagisto .shimmer while carousels/listings load by API)
+ *     Warm hairline tones + card shapes that match the real cards (no jump).
+ * ===================================================================== */
+.shimmer {
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--ux-line-soft) 0%, #F9F9F6 45%, var(--ux-line-soft) 90%) !important;
+    background-size: 1200px 100% !important;
+    animation: ux-skel-wave 1.6s linear infinite !important;
+}
+
+@keyframes ux-skel-wave { from { background-position: -600px 0; } to { background-position: 600px 0; } }
+
+.ux-skel-card {
+    gap: 0 !important;
+    overflow: hidden;
+    border: 1px solid var(--ux-line);
+    border-radius: 16px;
+    background: var(--ux-card);
+}
+
+.ux-skel-card > .shimmer:first-child { border-radius: 0 !important; }
+.ux-skel-card > div:last-child { gap: 10px !important; padding: 14px 12px 18px; }
+.ux-skel-card > div:last-child p:first-child { height: 14px; }
+.ux-skel-card > div:last-child p:nth-child(2) { width: 38%; height: 12px; }
+
+.ux-skel__arrow { width: 38px !important; height: 38px !important; border-radius: 999px !important; }
+.ux-skel__pill { width: 100px !important; height: 34px !important; border-radius: 999px !important; }
+.ux-skel__kicker { border-radius: 3px; }
+
+/* Category bubbles keep their round shape; filters/toolbar get pills */
+.panel-side .shimmer, .ux-select.shimmer { border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .shimmer { animation: none !important; }
+}
+
+/* =====================================================================
+ * 12. Product page (products/view.blade.php + gallery, tabs, breadcrumbs)
+ * ===================================================================== */
+/* Breadcrumb: left, mono, like the category heading */
+.ux-pd-crumbs > div { margin-top: 32px !important; }
+.ux-pd-crumbs ol { flex-wrap: wrap; gap: 8px; }
+
+.ux-pd-crumbs li {
+    gap: 8px !important;
+    margin: 0 !important;
+    font-family: var(--ux-mono);
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ux-muted) !important;
+}
+
+.ux-pd-crumbs li a { color: var(--ux-muted); transition: color .2s ease; }
+.ux-pd-crumbs li a:hover { color: var(--ux-ink); }
+.ux-pd-crumbs li[aria-current] { color: var(--ux-ink) !important; }
+.ux-pd-crumbs .icon-arrow-right, .ux-pd-crumbs .icon-arrow-left { font-size: 0 !important; }
+.ux-pd-crumbs .icon-arrow-right::before, .ux-pd-crumbs .icon-arrow-left::before { content: "/"; font-family: var(--ux-mono); font-size: 11.5px; color: var(--ux-line-strong); }
+
+/* Gallery: main image and thumbnails on hairline cards */
+.flex.mt-12 img.rounded-xl { border: 1px solid var(--ux-line); border-radius: 20px !important; background: var(--ux-card); }
+.flex.mt-12 .flex-col.max-h-\[540px\] img { border: 1px solid var(--ux-line) !important; border-radius: 12px !important; transition: border-color .2s ease; }
+.flex.mt-12 .flex-col.max-h-\[540px\] img.border-navyBlue,
+.flex.mt-12 .flex-col.max-h-\[540px\] img:hover { border-color: var(--ux-ink) !important; }
+
+/* Name, kicker, price */
+.ux-pd-kicker {
+    margin: 0 0 12px;
+    font-family: var(--ux-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ux-muted);
+}
+
+.ux-pd-title {
+    font-size: clamp(30px, 3vw, 42px) !important;
+    font-weight: 400 !important;
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    color: var(--ux-ink);
+}
+
+.ux-pd-price { font-family: var(--ux-mono) !important; letter-spacing: -.02em; }
+.ux-pd-price p { font-family: var(--ux-mono) !important; }
+.ux-pd-price .line-through { font-size: .7em; font-weight: 400 !important; color: var(--ux-muted) !important; }
+.ux-pd-price p:not(.line-through) { font-size: 26px; font-weight: 500 !important; color: var(--ux-ink); }
+
+.ux-pd-off {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font: 500 11.5px var(--ux-mono);
+    letter-spacing: .06em;
+    color: #FFF;
+    background: var(--ux-accent);
+}
+
+.product-description-content {
+    max-width: 60ch;
+    margin-top: 20px !important;
+    font-size: 16px !important;
+    line-height: 1.65;
+    text-align: left !important;
+    color: var(--ux-body) !important;
+}
+
+.product-description-content * { text-align: left !important; }
+.product-description-content a { color: var(--ux-ink); text-decoration: underline; text-decoration-color: var(--ux-line-strong); text-underline-offset: 3px; }
+
+/* Quantity + add to cart */
+.ux-pd-price ~ div [class*="border-navyBlue"],
+.flex.max-w-\[470px\] > [class*="border-navyBlue"] {
+    border: 1px solid var(--ux-line-strong) !important;
+    border-radius: 999px !important;
+    background: var(--ux-card);
+}
+
+.flex.max-w-\[470px\] .primary-button { min-height: 52px; font-size: 15px !important; }
+
+/* Compare link */
+.flex.mt-10.gap-9 > [role="button"] {
+    padding: 8px 14px;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--ux-body);
+    background: var(--ux-card);
+    transition: border-color .2s ease, color .2s ease;
+}
+
+.flex.mt-10.gap-9 > [role="button"]:hover { border-color: var(--ux-ink); color: var(--ux-ink); }
+.flex.mt-10.gap-9 > [role="button"] .icon-compare { font-size: 18px !important; }
+.flex.mt-10.gap-9 { margin-top: 20px !important; }
+
+/* Wishlist heart next to the name */
+.ux-pd-title + [role="button"] { border-color: var(--ux-line) !important; transition: border-color .2s ease !important; }
+.ux-pd-title + [role="button"]:hover { opacity: 1 !important; border-color: var(--ux-ink) !important; }
+
+/* Trust strip */
+.ux-pd-trust {
+    display: grid;
+    gap: 0;
+    max-width: 470px;
+    margin: 28px 0 0;
+    padding: 0;
+    border: 1px solid var(--ux-line);
+    border-radius: 16px;
+    list-style: none;
+    background: var(--ux-card);
+}
+
+.ux-pd-trust li { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; }
+.ux-pd-trust li + li { border-top: 1px solid var(--ux-line-soft); }
+
+.ux-pd-trust svg {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    color: var(--ux-ink);
+    background: var(--ux-canvas-soft);
+}
+
+.ux-pd-trust span { font-size: 13.5px; line-height: 1.45; color: var(--ux-body); }
+.ux-pd-trust b { display: block; font-size: 14px; font-weight: 500; color: var(--ux-ink); }
+
+@media (max-width: 1179px) { .ux-pd-trust { max-width: none; } }
+
+/* Tabs (Descripción / Reseñas): hairline underline instead of a grey band */
+#main .flex.flex-row.justify-center.bg-zinc-100 {
+    gap: 4px !important;
+    border-top: 1px solid var(--ux-line);
+    border-bottom: 1px solid var(--ux-line);
+    background: transparent !important;
+}
+
+#main .flex.flex-row.justify-center.bg-zinc-100 > * {
+    margin-bottom: -1px;
+    padding: 16px 22px !important;
+    border-bottom: 2px solid transparent;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    color: var(--ux-muted) !important;
+    transition: color .2s ease, border-color .2s ease;
+}
+
+#main .flex.flex-row.justify-center.bg-zinc-100 > *:hover { color: var(--ux-ink) !important; }
+#main .flex.flex-row.justify-center.bg-zinc-100 > .border-b-2 { border-bottom-color: var(--ux-ink) !important; color: var(--ux-ink) !important; }
+
+/* Long description: readable column */
+#main .prose { max-width: 72ch !important; font-size: 16px; line-height: 1.7; color: var(--ux-body); }
+#main .prose :where(h1, h2, h3, h4, strong, b) { color: var(--ux-ink); font-weight: 500; }
+#main .prose :where(ul, ol, li) { color: var(--ux-body) !important; }
+#main .prose a { color: var(--ux-ink); }
+
+/* Downloadable: the single included file */
+.ux-pd-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 470px;
+    margin-top: 24px;
+    padding: 12px 14px;
+    border: 1px solid var(--ux-line);
+    border-radius: 14px;
+    background: var(--ux-card);
+}
+
+.ux-pd-file svg { flex: none; width: 20px; height: 20px; color: #15803D; }
+.ux-pd-file span { flex: 1; min-width: 0; font: 500 13.5px var(--ux-mono); color: var(--ux-ink); overflow-wrap: anywhere; }
+.ux-pd-file small { display: block; margin-bottom: 2px; font: 500 10.5px var(--ux-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ux-muted); }
+.ux-pd-file a { flex: none; font-size: 13px; color: var(--ux-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* =====================================================================
+ * 13. Checkout (checkout/onepage/*). Each step is a white hairline card on
+ *     the bone canvas; Bagisto's borderless white accordion box is gone.
+ * ===================================================================== */
+/* Generic: the accordion content box never paints its own white block */
+.z-10.rounded-lg.bg-white.p-1\.5 { background: transparent !important; }
+
+.ux-co-bar { border-color: var(--ux-line) !important; background: var(--ux-canvas); }
+
+.ux-co-login {
+    padding: 8px 16px;
+    border: 1px solid var(--ux-line-strong);
+    border-radius: 999px;
+    font-size: 14px !important;
+    color: var(--ux-ink) !important;
+    background: var(--ux-card);
+    transition: border-color .2s ease;
+}
+
+.ux-co-login:hover { border-color: var(--ux-ink); }
+
+/* Breadcrumb on checkout/cart: same mono trail as the product page */
+#main > .container > .mt-\[34px\] li,
+.container > .mt-\[34px\].flex li {
+    gap: 8px !important;
+    margin: 0 !important;
+    font-family: var(--ux-mono);
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ux-muted) !important;
+}
+
+.container > .mt-\[34px\].flex ol { gap: 8px; }
+.container > .mt-\[34px\].flex li[aria-current] { color: var(--ux-ink) !important; }
+.container > .mt-\[34px\].flex .icon-arrow-right { font-size: 0 !important; }
+.container > .mt-\[34px\].flex .icon-arrow-right::before { content: "/"; font-family: var(--ux-mono); font-size: 11.5px; color: var(--ux-line-strong); }
+
+/* Steps */
+.ux-co-steps { display: grid; gap: 16px; padding-top: 24px; }
+
+.ux-co-step {
+    margin: 0 !important;
+    padding: 22px 24px 24px;
+    border: 1px solid var(--ux-line) !important;
+    border-radius: 20px !important;
+    background: var(--ux-card) !important;
+}
+
+.ux-co-step > div > div:first-child { padding: 0 !important; }
+.ux-co-step h2 { font-size: 22px !important; font-weight: 400 !important; letter-spacing: -.025em; color: var(--ux-ink); }
+.ux-co-step > div > .z-10 { margin-top: 20px !important; }
+
+/* Mono step number before each step title: 01 Dirección, 02 Envío, 03 Pago */
+.ux-co-steps { counter-reset: ux-step; }
+
+/* Only the step header (accordion header), not sub-headings like "Billing address" */
+.ux-co-step > div > div:first-child h2::before {
+    counter-increment: ux-step;
+    content: counter(ux-step, decimal-leading-zero);
+    display: inline-block;
+    min-width: 34px;
+    margin-right: 10px;
+    padding: 3px 0;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    font: 500 11px var(--ux-mono);
+    letter-spacing: .06em;
+    text-align: center;
+    vertical-align: middle;
+    color: var(--ux-muted);
+}
+
+/* Fields inside the step card */
+.ux-co-step input:not([type="radio"]):not([type="checkbox"]),
+.ux-co-step select,
+.ux-co-step textarea {
+    border-color: var(--ux-line) !important;
+    border-radius: 12px !important;
+    background: var(--ux-canvas-soft) !important;
+    color: var(--ux-ink);
+    transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.ux-co-step input:not([type="radio"]):not([type="checkbox"]):focus,
+.ux-co-step select:focus,
+.ux-co-step textarea:focus {
+    border-color: var(--ux-ink) !important;
+    background: var(--ux-card) !important;
+    box-shadow: 0 0 0 4px var(--ux-line-soft) !important;
+}
+
+.ux-co-step label { color: var(--ux-ink); }
+.ux-co-step .icon-checkbox-select, .ux-co-step .icon-uncheck, .ux-co-step .icon-check-box { color: var(--ux-ink) !important; }
+
+/* Saved address cards / shipping & payment options */
+.ux-co-step .rounded-xl.border.border-zinc-200,
+.ux-co-option {
+    border-color: var(--ux-line) !important;
+    border-radius: 16px !important;
+    background: var(--ux-card);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.ux-co-option:hover { border-color: var(--ux-line-strong) !important; }
+input:checked ~ .ux-co-option { border-color: var(--ux-ink) !important; box-shadow: 0 0 0 1px var(--ux-ink); }
+.ux-co-step .icon-radio-unselect, .ux-co-step .icon-radio-select { color: var(--ux-ink) !important; }
+.ux-co-option .icon-flate-rate, .ux-co-option [class*="icon-"] { color: var(--ux-ink) !important; }
+.ux-co-option p.text-2xl { font-family: var(--ux-mono); font-size: 20px !important; font-weight: 500 !important; }
+
+/* Summary: white card, mono totals */
+.ux-co-summary > div {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid var(--ux-line);
+    border-radius: 20px;
+    background: var(--ux-card);
+}
+
+.ux-co-summary h1 { font-size: 22px !important; font-weight: 400 !important; letter-spacing: -.025em; }
+.ux-co-summary .mt-10 { margin-top: 20px !important; border-color: var(--ux-line-soft) !important; }
+.ux-co-summary img { border: 1px solid var(--ux-line); border-radius: 12px !important; }
+.ux-co-summary .text-navyBlue { color: var(--ux-ink) !important; }
+.ux-co-summary .text-right p:last-child,
+.ux-co-summary .text-right > p.font-medium,
+.ux-co-summary p.text-lg { font-family: var(--ux-mono); font-weight: 500 !important; }
+.ux-co-summary .border-y { border-color: var(--ux-line-soft) !important; }
+.ux-co-summary .text-blue-700 { color: var(--ux-ink) !important; text-decoration: underline; text-decoration-color: var(--ux-line-strong); text-underline-offset: 3px; }
+
+/* Labels stay in Geist; only the amounts are mono */
+.ux-co-summary .text-right > p:first-child,
+.ux-cart-summary .text-right > p:first-child { font-family: var(--ux-sans) !important; }
+
+/* Grand total row */
+.ux-co-summary .mb-8 > div:last-child { padding-top: 6px; }
+.ux-co-summary .mb-8 > div:last-child p { font-size: 18px !important; color: var(--ux-ink); }
+
+/* =====================================================================
+ * 14. Cart page (checkout/cart/index + summary)
+ * ===================================================================== */
+.ux-cart-items {
+    margin-top: 24px;
+    padding: 20px 24px 24px;
+    border: 1px solid var(--ux-line);
+    border-radius: 20px;
+    background: var(--ux-card);
+}
+
+.ux-cart-items .border-zinc-200 { border-color: var(--ux-line-soft) !important; }
+.ux-cart-items img { border: 1px solid var(--ux-line); border-radius: 12px !important; background: var(--ux-canvas-soft); }
+.ux-cart-items [class*="border-navyBlue"] { border-color: var(--ux-line-strong) !important; border-radius: 999px !important; }
+.ux-cart-items .icon-uncheck, .ux-cart-items .icon-check-box { color: var(--ux-ink) !important; }
+.ux-cart-items p.text-lg, .ux-cart-items .font-semibold { font-family: var(--ux-mono); font-weight: 500 !important; }
+
+.ux-cart-link {
+    color: var(--ux-muted) !important;
+    text-decoration: underline;
+    text-decoration-color: var(--ux-line-strong);
+    text-underline-offset: 3px;
+    transition: color .2s ease;
+}
+
+.ux-cart-link:hover { color: var(--ux-ink) !important; }
+
+.ux-cart-summary {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid var(--ux-line);
+    border-radius: 20px;
+    background: var(--ux-card);
+}
+
+.ux-cart-summary > p:first-child, .ux-cart-summary h1, .ux-cart-summary .text-2xl { font-size: 22px !important; font-weight: 400 !important; letter-spacing: -.025em; }
+.ux-cart-summary .text-right > p:last-child { font-family: var(--ux-mono); font-weight: 500 !important; }
+.ux-cart-summary .rounded-xl, .ux-cart-summary .border { border-color: var(--ux-line) !important; }
+.ux-cart-summary .primary-button { width: 100%; justify-content: center; text-align: center; }
+.ux-cart-items { align-self: flex-start; height: max-content; }
+.ux-cart-summary .bg-gray-100, .ux-co-summary .bg-gray-100 { background: var(--ux-canvas-soft) !important; }
+.ux-cart-summary .text-right > p.text-lg { font-size: 16px !important; }
+
+/* =====================================================================
+ * 15. Empty states, error pages, search heading, category bubbles
+ * ===================================================================== */
+.ux-empty {
+    display: grid;
+    justify-items: center;
+    max-width: 520px;
+    margin: 56px auto 96px;
+    padding: 48px 32px;
+    border: 1px solid var(--ux-line);
+    border-radius: 24px;
+    text-align: center;
+    background:
+        radial-gradient(circle at 1px 1px, rgba(38, 37, 30, .07) 1px, transparent 0) 0 0 / 18px 18px,
+        var(--ux-card);
+}
+
+.ux-empty__icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    color: var(--ux-ink);
+    background: var(--ux-card);
+}
+
+.ux-empty__icon svg { width: 26px; height: 26px; }
+
+.ux-empty__kicker,
+.ux-error__kicker {
+    margin: 22px 0 0;
+    font: 500 11.5px var(--ux-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ux-muted);
+}
+
+.ux-empty__title { margin: 10px 0 0; font-size: 28px; font-weight: 400; line-height: 1.15; letter-spacing: -.03em; color: var(--ux-ink); }
+.ux-empty__text { max-width: 40ch; margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--ux-body); }
+.ux-empty__cta { margin-top: 24px; padding: 12px 26px !important; }
+
+.ux-empty__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 22px; }
+
+.ux-empty__chips a {
+    padding: 5px 12px;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    font: 500 11.5px var(--ux-mono);
+    color: var(--ux-ink);
+    background: var(--ux-canvas-soft);
+    transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+
+.ux-empty__chips a:hover, .ux-empty__chips a:focus-visible { border-color: var(--ux-ink); color: #FFF; background: var(--ux-ink); }
+
+@media (max-width: 640px) { .ux-empty { margin: 32px 16px 64px; padding: 36px 20px; } }
+
+/* Error page (404 / 500 / 503) */
+.ux-error {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 28px clamp(20px, 5vw, 60px);
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 1px 1px, rgba(38, 37, 30, .07) 1px, transparent 0) 0 0 / 20px 20px,
+        var(--ux-canvas);
+}
+
+.ux-error__logo { align-self: flex-start; }
+
+.ux-error__body {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    max-width: 560px;
+    margin: auto;
+    padding: 48px 0;
+    text-align: center;
+    isolation: isolate;
+}
+
+.ux-error__code {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    margin: 0;
+    font: 500 clamp(160px, 28vw, 320px)/1 var(--ux-mono);
+    letter-spacing: -.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--ux-line-strong);
+    transform: translate(-50%, -58%);
+    user-select: none;
+    pointer-events: none;
+}
+
+.ux-error__kicker { margin-top: 0; color: var(--ux-accent-active); }
+.ux-error__title { margin: 12px 0 0; font-size: clamp(32px, 4vw, 48px); font-weight: 400; line-height: 1.08; letter-spacing: -.035em; color: var(--ux-ink); }
+.ux-error__text { max-width: 44ch; margin: 14px 0 0; font-size: 16px; line-height: 1.6; color: var(--ux-body); }
+
+.ux-error__search {
+    display: flex;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 28px;
+    padding: 5px;
+    border: 1px solid var(--ux-line-strong);
+    border-radius: 999px;
+    background: var(--ux-card);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.ux-error__search:focus-within { border-color: var(--ux-ink); box-shadow: 0 0 0 4px var(--ux-line-soft); }
+.ux-error__search input { flex: 1; min-width: 0; padding: 8px 14px; border: 0; outline: 0; font-size: 15px; color: var(--ux-ink); background: transparent; }
+.ux-error__search button { padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; color: #FFF; background: var(--ux-ink); cursor: pointer; }
+.ux-error__search button:hover { background: #000; }
+
+.ux-error__actions { margin-top: 14px; }
+.ux-error__actions .primary-button { display: inline-block; padding: 11px 24px !important; color: var(--ux-ink) !important; background: transparent !important; border-color: var(--ux-line-strong) !important; }
+.ux-error__actions .primary-button:hover { border-color: var(--ux-ink) !important; }
+
+/* Search results heading: same voice as the category heading */
+.ux-search-title { font-size: clamp(28px, 3.4vw, 44px) !important; font-weight: 400 !important; line-height: 1.1; letter-spacing: -.035em; color: var(--ux-ink); }
+
+.ux-search-title::before {
+    content: attr(data-ux-kicker);
+    display: block;
+    margin-bottom: 14px;
+    font: 500 11.5px var(--ux-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ux-muted);
+}
+
+/* Category bubbles: labels aligned on one baseline, max two balanced lines */
+.ux-bubble { align-content: start; }
+.ux-bubble > a:first-child > div { border: 1px solid var(--ux-line); background: var(--ux-card) !important; transition: border-color .2s ease, transform .3s var(--ux-ease); }
+.ux-bubble:hover > a:first-child > div { border-color: var(--ux-ink); transform: translateY(-2px); }
+
+.ux-bubble p {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    line-height: 1.25 !important;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+    color: var(--ux-ink) !important;
+}
+
+@media (max-width: 767px) { .ux-bubble p { font-size: 12.5px !important; } }
+
+/* =====================================================================
+ * 16. Hero slider (components/carousel/index.blade.php)
+ * ===================================================================== */
+.ux-hero { background: var(--ux-ink); }
+.ux-hero video, .ux-hero img { object-fit: cover; }
+
+.ux-hero__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: none;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 999px;
+    font-size: 20px;
+    color: #FFF;
+    background: rgba(15, 15, 12, .35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity .25s ease, background-color .2s ease, border-color .2s ease;
+}
+
+@media (min-width: 768px) { .ux-hero__arrow { display: inline-grid; } }
+
+.ux-hero__arrow--prev { left: 24px; }
+.ux-hero__arrow--next { right: 24px; }
+.ux-hero:hover .ux-hero__arrow, .ux-hero:focus-within .ux-hero__arrow { opacity: 1; }
+.ux-hero__arrow.cursor-pointer:hover { border-color: rgba(255, 255, 255, .7); background: rgba(15, 15, 12, .6); }
+.ux-hero__arrow.cursor-not-allowed { opacity: 0 !important; pointer-events: none; }
+.ux-hero__arrow:focus-visible { opacity: 1; outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+
+/* Bottom bar: segments · counter · pause, on a soft gradient for contrast */
+.ux-hero__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 40px clamp(16px, 4vw, 60px) 18px;
+    background: linear-gradient(to top, rgba(15, 15, 12, .55), transparent);
+    pointer-events: none;
+}
+
+.ux-hero__bar > * { pointer-events: auto; }
+.ux-hero__segs { display: flex; flex: 1; gap: 6px; max-width: 360px; }
+
+.ux-hero__seg {
+    position: relative;
+    flex: 1;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.ux-hero__seg::before,
+.ux-hero__seg span {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 99px;
+}
+
+.ux-hero__seg::before { background: rgba(255, 255, 255, .3); }
+.ux-hero__seg span { background: #FFF; transform: scaleX(0); transform-origin: left; }
+.ux-hero__seg.is-done span { transform: scaleX(1); }
+.ux-hero__seg.is-on span { transform: scaleX(.04); }
+.ux-hero.is-running .ux-hero__seg.is-on span { animation: ux-hero-fill linear forwards; }
+.ux-hero__seg:hover::before { background: rgba(255, 255, 255, .55); }
+.ux-hero__seg:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; border-radius: 4px; }
+
+@keyframes ux-hero-fill { from { transform: scaleX(.04); } to { transform: scaleX(1); } }
+
+.ux-hero__count { font: 500 11.5px var(--ux-mono); letter-spacing: .1em; color: rgba(255, 255, 255, .85); }
+
+.ux-hero__pause {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    color: #FFF;
+    background: rgba(15, 15, 12, .3);
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+
+.ux-hero__pause:hover { border-color: #FFF; background: rgba(15, 15, 12, .55); }
+.ux-hero__pause:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+.ux-hero__pause svg { width: 13px; height: 13px; }
+
+@media (max-width: 767px) {
+    .ux-hero__bar { gap: 10px; padding: 24px 14px 10px; }
+    .ux-hero__count { display: none; }
+    .ux-hero__pause { width: 26px; height: 26px; }
+    .ux-hero__pause svg { width: 11px; height: 11px; }
+}
+
+/* Hero copy (home only: <x-shop::carousel :hero="true">) */
+.ux-hero__copy {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 clamp(20px, 5vw, 72px) 56px;
+    background: linear-gradient(90deg, rgba(15, 15, 12, .78) 0%, rgba(15, 15, 12, .5) 38%, rgba(15, 15, 12, 0) 68%);
+    pointer-events: none;
+}
+
+.ux-hero__copy > div { max-width: min(560px, calc(44vw - 72px)); pointer-events: auto; }
+
+@media (max-width: 1023px) { .ux-hero__copy > div { max-width: calc(48vw - 40px); } }
+@media (max-width: 767px) { .ux-hero__copy > div { max-width: none; } }
+
+.ux-hero__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font: 500 11.5px var(--ux-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .78);
+}
+
+.ux-hero__kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ux-accent); box-shadow: 0 0 0 4px rgba(245, 78, 0, .25); }
+
+.ux-hero__title {
+    margin: 16px 0 0;
+    font-size: clamp(34px, 4vw, 58px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -.04em;
+    text-wrap: balance;
+    color: #FFF;
+}
+
+.ux-hero__text { max-width: 44ch; margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: rgba(255, 255, 255, .78); }
+
+.ux-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+
+.ux-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 22px;
+    border: 1px solid rgba(255, 255, 255, .4);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #FFF;
+    background: rgba(255, 255, 255, .06);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+
+.ux-hero__cta:hover { border-color: #FFF; background: rgba(255, 255, 255, .14); transform: translateY(-1px); }
+.ux-hero__cta--primary { border-color: #FFF; color: var(--ux-ink); background: #FFF; }
+.ux-hero__cta--primary:hover { background: var(--ux-canvas); }
+.ux-hero__cta svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.ux-hero__cta:hover svg { transform: translateX(3px); }
+.ux-hero__cta:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+
+/* Entrance once Vue mounts */
+.ux-hero__copy > div > * { animation: ux-hero-in .8s var(--ux-ease) both; }
+.ux-hero__copy > div > :nth-child(2) { animation-delay: .08s; }
+.ux-hero__copy > div > :nth-child(3) { animation-delay: .16s; }
+.ux-hero__copy > div > :nth-child(4) { animation-delay: .24s; }
+
+@keyframes ux-hero-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Split layout: the media renders only in the right part of each slide (padding on a
+   replaced element shrinks its content box, object-fit:cover fills it), so the GIF/videos'
+   own text never sits under the headline. The slide itself stays full width, which keeps
+   Bagisto's translateX(index * innerWidth) maths intact. */
+.ux-hero:has(.ux-hero__copy) video,
+.ux-hero:has(.ux-hero__copy) img {
+    box-sizing: border-box;
+    padding-left: 44vw;
+    background: var(--ux-ink);
+}
+
+.ux-hero__copy { background: linear-gradient(90deg, var(--ux-ink) 0%, var(--ux-ink) 44vw, rgba(38, 37, 30, 0) calc(44vw + 120px)); }
+
+/* Arrows sit on the right half so they never cover the copy */
+.ux-hero__copy ~ .ux-hero__arrow--prev { left: auto; right: 80px; top: auto; bottom: 22px; margin-top: 0; }
+.ux-hero__copy ~ .ux-hero__arrow--next { right: 24px; top: auto; bottom: 22px; margin-top: 0; }
+.ux-hero__copy ~ .ux-hero__arrow { opacity: 1; width: 40px; height: 40px; }
+.ux-hero__copy ~ .ux-hero__bar { padding-right: 140px; }
+
+@media (max-width: 1023px) {
+    .ux-hero:has(.ux-hero__copy) video,
+    .ux-hero:has(.ux-hero__copy) img { padding-left: 48vw; }
+
+    .ux-hero__copy { background: linear-gradient(90deg, var(--ux-ink) 0%, var(--ux-ink) 48vw, rgba(38, 37, 30, 0) calc(48vw + 80px)); }
+    .ux-hero__title { font-size: 34px; }
+}
+
+@media (max-width: 767px) {
+    .ux-hero .aspect-\[2\.743\/1\] { aspect-ratio: auto !important; height: 560px !important; }
+
+    /* Media on top, copy below */
+    .ux-hero:has(.ux-hero__copy) video,
+    .ux-hero:has(.ux-hero__copy) img { padding-left: 0; padding-bottom: 330px; }
+
+    .ux-hero__copy {
+        align-items: flex-end;
+        padding: 0 18px 52px;
+        background: linear-gradient(0deg, var(--ux-ink) 0%, var(--ux-ink) 330px, rgba(38, 37, 30, 0) 380px);
+    }
+
+    .ux-hero__title { font-size: 32px; }
+    .ux-hero__text { font-size: 15px; }
+    .ux-hero__ctas { margin-top: 18px; }
+    .ux-hero__cta { min-height: 42px; padding: 0 16px; font-size: 14px; }
+    .ux-hero__copy ~ .ux-hero__bar { padding-right: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ux-hero__copy > div > * { animation: none; }
+    .ux-hero.is-running .ux-hero__seg.is-on span { animation: none; transform: scaleX(1); }
+}

@@ -12,7 +12,8 @@
         <a
             href="{{ route('shop.home.index') }}"
             class="shrink-0"
-            aria-label="@lang('shop::app.components.layouts.header.desktop.bottom.bagisto')"
+            aria-label="Metadatape Store"
+            data-ux-no-tip
         >
             <x-shop::brand-logo :height="26" />
         </a>

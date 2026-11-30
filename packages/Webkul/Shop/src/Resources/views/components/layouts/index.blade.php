@@ -14,7 +14,14 @@
 
         {!! view_render_event('bagisto.shop.layout.head.before') !!}
 
-        <title>{{ $title ?? '' }}</title>
+        {{-- Every tab reads "<page> · Metadatape Store"; the home title already is the brand. --}}
+        @php
+            $uxBrand = 'Metadatape Store';
+            // Drop a brand already typed in the SEO title ("Metadatape Store - SaaS") to avoid doubling it.
+            $uxTitle = trim(preg_replace('/\s*[-–—|·:]?\s*'.preg_quote($uxBrand, '/').'\s*[-–—|·:]?\s*/iu', ' ', strip_tags((string) ($title ?? ''))));
+        @endphp
+
+        <title>{{ $uxTitle === '' ? $uxBrand : $uxTitle.' · '.$uxBrand }}</title>
 
         <meta charset="UTF-8">
 
@@ -46,11 +53,24 @@
 
         @stack('meta')
 
+        @php($uxFavicon = core()->getCurrentChannel()->favicon_url ?? bagisto_asset('images/favicon.ico'))
+
         <link
             rel="icon"
-            sizes="16x16"
-            href="{{ core()->getCurrentChannel()->favicon_url ?? bagisto_asset('images/favicon.ico') }}"
+            type="image/png"
+            sizes="80x80"
+            href="{{ $uxFavicon }}"
         />
+
+        <link
+            rel="apple-touch-icon"
+            href="{{ $uxFavicon }}"
+        />
+
+        <meta
+            name="theme-color"
+            content="#F7F7F4"
+        >
 
         @bagistoVite(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'])
 
@@ -77,6 +97,17 @@
         />
 
         @stack('styles')
+
+        {{-- PHPEITOR UX layer (amvsoft.tech look): Geist type, logo sweep, toasts, scroll reveal, header (public/ux) --}}
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap"
+        />
+
+        <link
+            rel="stylesheet"
+            href="{{ asset('ux/phpeitor-ux.css') }}?v={{ @filemtime(public_path('ux/phpeitor-ux.css')) }}"
+        />
 
         <style>
             {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}
@@ -161,6 +192,11 @@
         </script>
 
         {!! view_render_event('bagisto.shop.layout.vue-app-mount.after') !!}
+
+        <script
+            src="{{ asset('ux/phpeitor-ux.js') }}?v={{ @filemtime(public_path('ux/phpeitor-ux.js')) }}"
+            defer
+        ></script>
 
         <script type="text/javascript">
             {!! core()->getConfigData('general.content.custom_scripts.custom_javascript') !!}

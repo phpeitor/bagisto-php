@@ -11,6 +11,10 @@
     />
 @endPush
 
+@php
+    $socialLinks = trim((string) view_render_event('bagisto.shop.customers.login_form_controls.after'));
+@endphp
+
 <x-shop::layouts
     :has-header="false"
     :has-feature="false"
@@ -21,84 +25,67 @@
         @lang('shop::app.customers.signup-form.page-title')
     </x-slot>
 
-	<div class="container mt-20 max-1180:px-5 max-md:mt-12">
-        {!! view_render_event('bagisto.shop.customers.sign-up.logo.before') !!}
+    {!! view_render_event('bagisto.shop.customers.sign-up.logo.before') !!}
 
-        <!-- Company Logo -->
-        <div class="flex items-center gap-x-14 max-[1180px]:gap-x-9">
-            <a
-                href="{{ route('shop.home.index') }}"
-                class="m-[0_auto_20px_auto]"
-                aria-label="@lang('shop::app.customers.signup-form.bagisto')"
-            >
-                <img
-                    src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
-                    alt="{{ config('app.name') }}"
-                    width="131"
-                    height="29"
-                >
-            </a>
-        </div>
+    <x-shop::auth.shell mode="register">
+        <h1 data-ux-kicker="@lang('shop::app.ux.auth.kicker-signup')">@lang('shop::app.customers.signup-form.page-title')</h1>
 
-        {!! view_render_event('bagisto.shop.customers.sign-up.logo.before') !!}
+        <p class="auth-lead">
+            @lang('shop::app.customers.signup-form.form-signup-text')
+        </p>
 
-        <!-- Form Container -->
-		<div class="m-auto w-full max-w-[870px] rounded-xl border border-zinc-200 p-16 px-[90px] max-md:px-8 max-md:py-8 max-sm:border-none max-sm:p-0">
-			<h1 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl">
-                @lang('shop::app.customers.signup-form.page-title')
-            </h1>
-
-			<p class="mt-4 text-xl text-zinc-500 max-sm:mt-0 max-sm:text-sm">
-                @lang('shop::app.customers.signup-form.form-signup-text')
-            </p>
-
-            <div class="mt-14 rounded max-sm:mt-8">
-                <x-shop::form :action="route('shop.customers.register.store')">
+        <div class="mt-8">
+            <x-shop::form :action="route('shop.customers.register.store')">
+                <div class="auth-stagger">
                     {!! view_render_event('bagisto.shop.customers.signup_form_controls.before') !!}
 
-                    <!-- First Name -->
-                    <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required">
-                            @lang('shop::app.customers.signup-form.first-name')
-                        </x-shop::form.control-group.label>
+                    <div class="auth-grid-2">
+                        <!-- First Name -->
+                        <x-shop::form.control-group>
+                            <x-shop::form.control-group.label class="required">
+                                @lang('shop::app.customers.signup-form.first-name')
+                            </x-shop::form.control-group.label>
 
-                        <x-shop::form.control-group.control
-                            type="text"
-                            class="px-6 py-4 max-md:py-3 max-sm:py-2"
-                            name="first_name"
-                            rules="required"
-                            :value="old('first_name')"
-                            :label="trans('shop::app.customers.signup-form.first-name')"
-                            :placeholder="trans('shop::app.customers.signup-form.first-name')"
-                            :aria-label="trans('shop::app.customers.signup-form.first-name')"
-                            aria-required="true"
-                        />
+                            <x-shop::form.control-group.control
+                                type="text"
+                                id="first_name"
+                                name="first_name"
+                                rules="required"
+                                :value="old('first_name')"
+                                :label="trans('shop::app.customers.signup-form.first-name')"
+                                :placeholder="trans('shop::app.customers.signup-form.first-name')"
+                                :aria-label="trans('shop::app.customers.signup-form.first-name')"
+                                aria-required="true"
+                                autocomplete="given-name"
+                            />
 
-                        <x-shop::form.control-group.error control-name="first_name" />
-                    </x-shop::form.control-group>
+                            <x-shop::form.control-group.error control-name="first_name" />
+                        </x-shop::form.control-group>
 
-                    {!! view_render_event('bagisto.shop.customers.signup_form.first_name.after') !!}
+                        {!! view_render_event('bagisto.shop.customers.signup_form.first_name.after') !!}
 
-                    <!-- Last Name -->
-                    <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required">
-                            @lang('shop::app.customers.signup-form.last-name')
-                        </x-shop::form.control-group.label>
+                        <!-- Last Name -->
+                        <x-shop::form.control-group>
+                            <x-shop::form.control-group.label class="required">
+                                @lang('shop::app.customers.signup-form.last-name')
+                            </x-shop::form.control-group.label>
 
-                        <x-shop::form.control-group.control
-                            type="text"
-                            class="px-6 py-4 max-md:py-3 max-sm:py-2"
-                            name="last_name"
-                            rules="required"
-                            :value="old('last_name')"
-                            :label="trans('shop::app.customers.signup-form.last-name')"
-                            :placeholder="trans('shop::app.customers.signup-form.last-name')"
-                            :aria-label="trans('shop::app.customers.signup-form.last-name')"
-                            aria-required="true"
-                        />
+                            <x-shop::form.control-group.control
+                                type="text"
+                                id="last_name"
+                                name="last_name"
+                                rules="required"
+                                :value="old('last_name')"
+                                :label="trans('shop::app.customers.signup-form.last-name')"
+                                :placeholder="trans('shop::app.customers.signup-form.last-name')"
+                                :aria-label="trans('shop::app.customers.signup-form.last-name')"
+                                aria-required="true"
+                                autocomplete="family-name"
+                            />
 
-                        <x-shop::form.control-group.error control-name="last_name" />
-                    </x-shop::form.control-group>
+                            <x-shop::form.control-group.error control-name="last_name" />
+                        </x-shop::form.control-group>
+                    </div>
 
                     {!! view_render_event('bagisto.shop.customers.signup_form.last_name.after') !!}
 
@@ -110,7 +97,7 @@
 
                         <x-shop::form.control-group.control
                             type="email"
-                            class="px-6 py-4 max-md:py-3 max-sm:py-2"
+                            id="email"
                             name="email"
                             rules="required|email"
                             :value="old('email')"
@@ -118,6 +105,9 @@
                             placeholder="email@example.com"
                             :aria-label="trans('shop::app.customers.signup-form.email')"
                             aria-required="true"
+                            autocomplete="email"
+                            autocapitalize="none"
+                            spellcheck="false"
                         />
 
                         <x-shop::form.control-group.error control-name="email" />
@@ -126,23 +116,51 @@
                     {!! view_render_event('bagisto.shop.customers.signup_form.email.after') !!}
 
                     <!-- Password -->
-                    <x-shop::form.control-group class="mb-6">
+                    <x-shop::form.control-group>
                         <x-shop::form.control-group.label class="required">
                             @lang('shop::app.customers.signup-form.password')
                         </x-shop::form.control-group.label>
 
-                        <x-shop::form.control-group.control
-                            type="password"
-                            class="px-6 py-4 max-md:py-3 max-sm:py-2"
-                            name="password"
-                            rules="required|min:6"
-                            :value="old('password')"
-                            :label="trans('shop::app.customers.signup-form.password')"
-                            :placeholder="trans('shop::app.customers.signup-form.password')"
-                            ref="password"
-                            :aria-label="trans('shop::app.customers.signup-form.password')"
-                            aria-required="true"
-                        />
+                        <div class="auth-pass">
+                            <x-shop::form.control-group.control
+                                type="password"
+                                id="password"
+                                name="password"
+                                rules="required|min:6"
+                                :value="old('password')"
+                                :label="trans('shop::app.customers.signup-form.password')"
+                                :placeholder="trans('shop::app.customers.signup-form.password')"
+                                ref="password"
+                                :aria-label="trans('shop::app.customers.signup-form.password')"
+                                aria-required="true"
+                                aria-describedby="password-meter"
+                                autocomplete="new-password"
+                                data-auth-caps
+                            />
+
+                            @include('shop::customers.partials.password-toggle', ['target' => 'password'])
+                        </div>
+
+                        @include('shop::customers.partials.caps-hint', ['target' => 'password'])
+
+                        <!-- Strength meter -->
+                        <div
+                            id="password-meter"
+                            class="auth-meter"
+                            data-auth-meter
+                            data-score="0"
+                            data-labels='@json(trans('shop::app.customers.auth.strength'))'
+                        >
+                            <div class="auth-meter__bars" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+
+                            <div class="auth-meter__text">
+                                <span>@lang('shop::app.customers.auth.strength-hint')</span>
+
+                                <span class="auth-meter__label" aria-live="polite"></span>
+                            </div>
+                        </div>
 
                         <x-shop::form.control-group.error control-name="password" />
                     </x-shop::form.control-group>
@@ -155,17 +173,42 @@
                             @lang('shop::app.customers.signup-form.confirm-pass')
                         </x-shop::form.control-group.label>
 
-                        <x-shop::form.control-group.control
-                            type="password"
-                            class="px-6 py-4 max-md:py-3 max-sm:py-2"
-                            name="password_confirmation"
-                            rules="confirmed:@password"
-                            value=""
-                            :label="trans('shop::app.customers.signup-form.password')"
-                            :placeholder="trans('shop::app.customers.signup-form.confirm-pass')"
-                            :aria-label="trans('shop::app.customers.signup-form.confirm-pass')"
-                            aria-required="true"
-                        />
+                        <div class="auth-pass">
+                            <x-shop::form.control-group.control
+                                type="password"
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                rules="confirmed:@password"
+                                value=""
+                                :label="trans('shop::app.customers.signup-form.password')"
+                                :placeholder="trans('shop::app.customers.signup-form.confirm-pass')"
+                                :aria-label="trans('shop::app.customers.signup-form.confirm-pass')"
+                                aria-required="true"
+                                autocomplete="new-password"
+                                data-auth-caps
+                            />
+
+                            @include('shop::customers.partials.password-toggle', ['target' => 'password_confirmation'])
+                        </div>
+
+                        @include('shop::customers.partials.caps-hint', ['target' => 'password_confirmation'])
+
+                        <!-- Live match feedback -->
+                        <p
+                            id="password_confirmation-match"
+                            class="auth-hint"
+                            role="status"
+                            aria-live="polite"
+                            data-ok="@lang('shop::app.customers.auth.match-ok')"
+                            data-bad="@lang('shop::app.customers.auth.match-bad')"
+                            hidden
+                        >
+                            <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+
+                            <svg class="bad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+
+                            <span data-text></span>
+                        </p>
 
                         <x-shop::form.control-group.error control-name="password_confirmation" />
                     </x-shop::form.control-group>
@@ -211,71 +254,75 @@
                         core()->getConfigData('general.gdpr.settings.enabled')
                         && core()->getConfigData('general.gdpr.agreement.enabled')
                     )
-                        <div class="mb-2 flex select-none items-center gap-1.5">
-                            <x-shop::form.control-group.control
-                                type="checkbox"
-                                name="agreement"
-                                id="agreement"
-                                value="0"
-                                rules="required"
-                                for="agreement"
-                            />
+                        <div>
+                            <div class="mb-2 flex select-none items-center gap-1.5">
+                                <x-shop::form.control-group.control
+                                    type="checkbox"
+                                    name="agreement"
+                                    id="agreement"
+                                    value="0"
+                                    rules="required"
+                                    for="agreement"
+                                />
 
-                            <label
-                                class="cursor-pointer select-none text-base text-zinc-500 max-sm:text-sm"
-                                for="agreement"
-                                v-pre
-                            >
-                                {{ core()->getConfigData('general.gdpr.agreement.agreement_label') }}
-                            </label>
-
-                            @if (core()->getConfigData('general.gdpr.agreement.agreement_content'))
-                                <span
-                                    class="cursor-pointer text-base text-navyBlue max-sm:text-sm"
-                                    @click="$refs.termsModal.open()"
+                                <label
+                                    class="cursor-pointer select-none text-base text-zinc-500 max-sm:text-sm"
+                                    for="agreement"
+                                    v-pre
                                 >
-                                    @lang('shop::app.customers.signup-form.click-here')
-                                </span>
-                            @endif
-                        </div>
+                                    {{ core()->getConfigData('general.gdpr.agreement.agreement_label') }}
+                                </label>
 
-                        <x-shop::form.control-group.error control-name="agreement" />
+                                @if (core()->getConfigData('general.gdpr.agreement.agreement_content'))
+                                    <span
+                                        class="cursor-pointer text-base text-navyBlue max-sm:text-sm"
+                                        @click="$refs.termsModal.open()"
+                                    >
+                                        @lang('shop::app.customers.signup-form.click-here')
+                                    </span>
+                                @endif
+                            </div>
+
+                            <x-shop::form.control-group.error control-name="agreement" />
+                        </div>
                     @endif
 
-                    <div class="mt-8 flex flex-wrap items-center gap-9 max-sm:justify-center max-sm:gap-5">
-                        <!-- Save Button -->
-                        <button
-                            class="primary-button m-0 mx-auto block w-full max-w-[374px] rounded-2xl px-11 py-4 text-center text-base max-md:max-w-full max-md:rounded-lg max-md:py-3 max-sm:py-1.5 ltr:ml-0 rtl:mr-0"
-                            type="submit"
-                        >
-                            @lang('shop::app.customers.signup-form.button-title')
-                        </button>
+                    <!-- Submit Button -->
+                    <button
+                        type="submit"
+                        class="auth-submit mt-6"
+                        data-auth-submit
+                        data-idle="@lang('shop::app.customers.signup-form.button-title')"
+                        data-loading="@lang('shop::app.customers.auth.register.loading')"
+                    >
+                        <span class="auth-spinner" aria-hidden="true"></span>
 
-                        <div class="flex flex-wrap gap-4">
-                            {!! view_render_event('bagisto.shop.customers.login_form_controls.after') !!}
+                        <span data-label>@lang('shop::app.customers.signup-form.button-title')</span>
+                    </button>
+
+                    @if ($socialLinks !== '')
+                        <div>
+                            <div class="auth-divider">@lang('shop::app.customers.auth.or-continue')</div>
+
+                            <div class="auth-social">
+                                {!! $socialLinks !!}
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
                     {!! view_render_event('bagisto.shop.customers.signup_form_controls.after') !!}
+                </div>
+            </x-shop::form>
+        </div>
 
-                </x-shop::form>
-            </div>
+        <p class="auth-switch">
+            @lang('shop::app.customers.signup-form.account-exists')
 
-			<p class="mt-5 font-medium text-zinc-500 max-sm:text-center max-sm:text-sm">
-                @lang('shop::app.customers.signup-form.account-exists')
-
-                <a class="text-navyBlue"
-                    href="{{ route('shop.customer.session.index') }}"
-                >
-                    @lang('shop::app.customers.signup-form.sign-in-button')
-                </a>
-            </p>
-		</div>
-
-        <p class="mb-4 mt-8 text-center text-xs text-zinc-500">
-            @lang('shop::app.customers.signup-form.footer', ['current_year'=> date('Y') ])
+            <a href="{{ route('shop.customer.session.index') }}">
+                @lang('shop::app.customers.signup-form.sign-in-button')
+            </a>
         </p>
-	</div>
+    </x-shop::auth.shell>
 
     @push('scripts')
         {!! \Webkul\Customer\Facades\Captcha::renderJS() !!}

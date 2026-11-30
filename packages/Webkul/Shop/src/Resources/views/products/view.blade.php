@@ -57,7 +57,7 @@
 
     <!-- Breadcrumbs -->
     @if ((core()->getConfigData('general.general.breadcrumbs.shop')))
-        <div class="flex justify-center px-7 max-lg:hidden">
+        <div class="ux-pd-crumbs container px-[60px] max-1180:px-5 max-lg:hidden">
             <x-shop::breadcrumbs
                 name="product"
                 :entity="$product"
@@ -297,8 +297,26 @@
                             <div class="relative max-w-[590px] max-1180:w-full max-1180:max-w-full max-1180:px-5 max-sm:px-4">
                                 {!! view_render_event('bagisto.shop.products.name.before', ['product' => $product]) !!}
 
+                                @php
+                                    // Mono kicker above the name: "Admin Templates · Descarga digital"
+                                    $uxKicker = array_filter([
+                                        optional($product->categories->first())->name,
+                                        $product->type === 'downloadable'
+                                            ? trans('shop::app.ux.product.digital')
+                                            : ($product->type === 'simple' ? trans('shop::app.ux.product.physical') : null),
+                                    ]);
+
+                                    $uxRegular = (float) $product->getTypeInstance()->getRegularMinimalPrice();
+                                    $uxFinal = (float) $product->getTypeInstance()->getMinimalPrice();
+                                    $uxOff = $uxRegular > 0 && $uxFinal < $uxRegular ? (int) round(($uxRegular - $uxFinal) / $uxRegular * 100) : 0;
+                                @endphp
+
+                                @if ($uxKicker)
+                                    <p class="ux-pd-kicker" v-pre>{{ implode(' · ', $uxKicker) }}</p>
+                                @endif
+
                                 <div class="flex justify-between gap-4">
-                                    <h1 class="text-3xl font-medium break-words max-sm:text-xl" v-pre>
+                                    <h1 class="ux-pd-title text-3xl font-medium break-words max-sm:text-xl" v-pre>
                                         {{ $product->name }}
                                     </h1>
 
@@ -342,9 +360,13 @@
                                 <!-- Pricing -->
                                 {!! view_render_event('bagisto.shop.products.price.before', ['product' => $product]) !!}
 
-                                <p class="mt-[22px] flex items-center gap-2.5 text-2xl !font-medium max-sm:mt-2 max-sm:gap-x-2.5 max-sm:gap-y-0 max-sm:text-lg">
+                                <div class="ux-pd-price mt-[22px] flex flex-wrap items-center gap-2.5 text-2xl !font-medium max-sm:mt-2 max-sm:gap-x-2.5 max-sm:gap-y-0 max-sm:text-lg">
                                     {!! $product->getTypeInstance()->getPriceHtml() !!}
-                                </p>
+
+                                    @if ($uxOff > 0)
+                                        <span class="ux-pd-off">-{{ $uxOff }}%</span>
+                                    @endif
+                                </div>
 
                                 @if (\Webkul\Tax\Facades\Tax::isInclusiveTaxProductPrices())
                                     <span class="text-sm font-normal text-zinc-500 max-sm:text-xs">
@@ -405,8 +427,8 @@
 
                                         <x-shop::button
                                             type="submit"
-                                            class="secondary-button w-full max-w-full max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
-                                            button-type="secondary-button"
+                                            class="primary-button w-full max-w-full max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
+                                            button-type="primary-button"
                                             :loading="false"
                                             :title="trans('shop::app.products.view.add-to-cart')"
                                             :disabled="! $product->isSaleable(1)"
@@ -465,6 +487,31 @@
                                 </div>
 
                                 {!! view_render_event('bagisto.shop.products.view.additional_actions.after', ['product' => $product]) !!}
+
+                                <!-- Trust strip: what happens after buying (phpeitor-ux.css .ux-pd-trust) -->
+                                <ul class="ux-pd-trust" v-pre>
+                                    @if ($product->type === 'downloadable')
+                                        <li>
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                                            <span><b>@lang('shop::app.ux.product.trust.download')</b>@lang('shop::app.ux.product.trust.download-text')</span>
+                                        </li>
+                                    @elseif ($product->type === 'simple')
+                                        <li>
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                                            <span><b>@lang('shop::app.ux.product.trust.shipping')</b>@lang('shop::app.ux.product.trust.shipping-text')</span>
+                                        </li>
+                                    @endif
+
+                                    <li>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+                                        <span><b>@lang('shop::app.ux.product.trust.payment')</b>@lang('shop::app.ux.product.trust.payment-text')</span>
+                                    </li>
+
+                                    <li>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg>
+                                        <span><b>@lang('shop::app.ux.product.trust.support')</b>@lang('shop::app.ux.product.trust.support-text')</span>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
                     </div>

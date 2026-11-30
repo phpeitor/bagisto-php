@@ -2,6 +2,53 @@
 
 return [
     'customers' => [
+        'auth' => [
+            'login' => [
+                'title'    => 'Tus plantillas, a un clic.',
+                'subtitle' => 'Ingresa para descargar tus compras y seguir el estado de tus pedidos.',
+                'loading'  => 'Ingresando…',
+                'success'  => '¡Bienvenido!',
+                'terminal' => [
+                    '$ phpeitor login',
+                    '→ Verificando credenciales…',
+                    '✓ Tus descargas te esperan',
+                ],
+                'benefits' => [
+                    'Tus productos descargables siempre disponibles en tu cuenta',
+                    'Historial de pedidos y facturas en un solo lugar',
+                    'Pagos seguros con tarjeta, Yape o PayPal',
+                ],
+            ],
+
+            'register' => [
+                'title'    => 'Empieza a construir más rápido.',
+                'subtitle' => 'Crea tu cuenta gratis y accede a plantillas listas para tus proyectos.',
+                'loading'  => 'Creando tu cuenta…',
+                'terminal' => [
+                    '$ phpeitor crear-cuenta',
+                    '→ Preparando tu espacio…',
+                    '✓ Listo para descargar tus plantillas',
+                ],
+                'benefits' => [
+                    'Descarga tus productos apenas se confirme el pago',
+                    'Lista de deseos y comparación de productos',
+                    'Pagos seguros con tarjeta, Yape o PayPal',
+                ],
+            ],
+
+            'categories'    => 'Categorías de la tienda',
+            'chips'         => ['Admin Templates', 'UI Templates', 'SaaS', 'eCommerce'],
+            'secure-note'   => 'Conexión cifrada · Tus datos están protegidos',
+            'or-continue'   => 'o continúa con',
+            'show-password' => 'Mostrar contraseña',
+            'hide-password' => 'Ocultar contraseña',
+            'caps-lock'     => 'Bloq Mayús está activado',
+            'strength-hint' => 'Usa 8 o más caracteres, con mayúsculas, números y símbolos.',
+            'strength'      => ['', 'Muy débil', 'Débil', 'Buena', 'Fuerte'],
+            'match-ok'      => 'Las contraseñas coinciden',
+            'match-bad'     => 'Las contraseñas no coinciden',
+        ],
+
         'forgot-password' => [
             'already-sent' => 'Ya se envió el correo de restablecimiento de contraseña.',
             'back' => 'Volver a iniciar sesión',
@@ -880,7 +927,7 @@ return [
     ],
 
     'search' => [
-        'title' => 'Estos son los resultados para : :query',
+        'title' => 'Resultados para «:query»',
         'suggest' => 'Buscar en su lugar',
         'results' => 'Resultados de búsqueda',
 
@@ -1368,4 +1415,78 @@ return [
             'tracking-number' => 'Número de seguimiento: :tracking_number',
         ],
     ],
+
+    'ux' => [
+        'flow' => [
+            'title'   => '¿Cómo comprar?',
+            'label'   => 'Flujo de compra: elige, paga y descarga',
+            'step-1'  => ['title' => 'Elige tu plantilla', 'text' => 'Explora nuestras categorías'],
+            'step-2'  => ['title' => 'Paga seguro', 'text' => 'Yape, tarjeta o PayPal'],
+            'step-3'  => ['title' => 'Descarga al instante', 'text' => 'Desde tu cuenta, cuando quieras'],
+            'file'    => 'plantilla.zip',
+        ],
+        'loading' => 'Cargando productos…',
+
+        'auth' => [
+            'kicker-login'  => 'Clientes',
+            'kicker-signup' => 'Nueva cuenta',
+        ],
+
+        'hero' => [
+            'kicker' => 'Metadatape Store · Plantillas + IA',
+            'title' => 'Plantillas y software listos para producción.',
+            'text' => 'Admin, UI, SaaS y eCommerce en Laravel. Pagas, descargas y lanzas hoy.',
+            'cta-primary' => 'Explorar plantillas',
+            'cta-secondary' => 'Ver Elephpant',
+            'label' => 'Destacados',
+            'go-to' => 'Ir a la diapositiva :n',
+            'pause' => 'Pausar el carrusel',
+            'play' => 'Reanudar el carrusel',
+        ],
+
+        'empty' => [
+            'cart-kicker' => 'Carrito',
+            'cart-text'   => 'Explora nuestras plantillas Admin, UI, SaaS y eCommerce, o llévate el Elephpant hecho a mano.',
+            'cart-cta'    => 'Explorar productos',
+            'categories'  => 'Categorías',
+        ],
+
+        'error' => [
+            'kicker'     => 'Error :code',
+            'search'     => 'Busca una plantilla…',
+            'search-btn' => 'Buscar',
+        ],
+
+        'search-kicker' => 'Búsqueda',
+
+        'category' => [
+            'breadcrumb' => 'Ruta de navegación',
+            'home'       => 'Inicio',
+        ],
+
+        'product' => [
+            'digital'  => 'Descarga digital',
+            'includes' => 'Incluye',
+            'physical' => 'Hecho a mano',
+            'trust'    => [
+                'download' => 'Descarga inmediata',
+                'download-text' => 'Disponible en tu cuenta apenas se confirme el pago.',
+                'shipping' => 'Envío gratis',
+                'shipping-text' => 'Tejido a mano y enviado a tu puerta.',
+                'payment' => 'Pago seguro',
+                'payment-text' => 'Tarjeta, Yape o PayPal, con conexión cifrada.',
+                'support' => 'Soporte 24/7',
+                'support-text' => 'Te ayudamos por chat y correo.',
+            ],
+        ],
+
+        'toast' => [
+            'close'   => 'Cerrar aviso',
+            'error'   => 'Algo salió mal',
+            'info'    => 'Aviso',
+            'success' => 'Listo',
+            'warning' => 'Atención',
+        ],
+    ],
+
 ];
