@@ -2,9 +2,9 @@
 
 namespace Webkul\Culqi\Http\Controllers;
 
-use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\OrderRepository;
@@ -13,6 +13,11 @@ use Webkul\Sales\Transformers\OrderResource;
 
 class OrderController extends Controller
 {
+    /**
+     * Session key holding the Culqi Order created for the current cart.
+     */
+    protected const SESSION_KEY = 'culqi_order';
+
     /**
      * Create a new controller instance.
      *
@@ -29,6 +34,9 @@ class OrderController extends Controller
      * (billetera, banca móvil, agente, cuotéalo, PagoEfectivo) — they
      * confirm the payment asynchronously against this order id instead.
      *
+     * The order id, amount and currency are remembered server side, so
+     * place() can only accept this exact order for this exact cart total.
+     *
      * @return JsonResponse
      */
     public function store()
@@ -39,17 +47,30 @@ class OrderController extends Controller
             ! $cart
             || ! $cart->is_active
         ) {
-            return response()->json(['message' => trans('culqi::app.errors.something-went-wrong')], 400);
+            return $this->errorResponse();
         }
 
         try {
             $this->validateOrder($cart);
 
-            $order = $this->createCulqiOrder($cart);
+            $cart = $this->freshCart();
 
-            return response()->json(['order_id' => $order['id']]);
+            if (! $cart) {
+                return $this->errorResponse();
+            }
+
+            $culqiOrder = $this->createCulqiOrder($cart);
+
+            session()->put(static::SESSION_KEY, [
+                'id'       => $culqiOrder['id'],
+                'cart_id'  => $cart->id,
+                'amount'   => $this->amountInCents($cart),
+                'currency' => $cart->cart_currency_code,
+            ]);
+
+            return response()->json(['order_id' => $culqiOrder['id']]);
         } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 400);
+            return $this->errorResponse($e->getMessage());
         }
     }
 
@@ -63,28 +84,66 @@ class OrderController extends Controller
      */
     public function place()
     {
-        $cart = Cart::getCart();
+        return $this->withCartLock(Cart::getCart(), function ($cart) {
+            $culqiOrderId = (string) request()->input('order_id');
 
-        if (
-            ! $cart
-            || ! $cart->is_active
-        ) {
-            return response()->json(['message' => trans('culqi::app.errors.something-went-wrong')], 400);
+            try {
+                $this->validateOrder($cart);
+
+                $cart = $this->freshCart();
+
+                if (! $cart) {
+                    return $this->errorResponse();
+                }
+
+                $this->validateOrder($cart);
+            } catch (\Exception $e) {
+                return $this->errorResponse($e->getMessage());
+            }
+
+            if (! $this->matchesStoredCulqiOrder($culqiOrderId, $cart)) {
+                return $this->errorResponse(trans('culqi::app.errors.cart-changed'));
+            }
+
+            try {
+                return $this->savePendingOrder($culqiOrderId, $cart);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return $this->errorResponse();
+            }
+        });
+    }
+
+    /**
+     * The Culqi Order the widget reports must be the one created by store() for
+     * this cart, and the cart total must not have changed since — otherwise a
+     * cheap Culqi Order could be used to "pay" for a more expensive cart.
+     *
+     * @param  \Webkul\Checkout\Contracts\Cart  $cart
+     */
+    protected function matchesStoredCulqiOrder(string $culqiOrderId, $cart): bool
+    {
+        $stored = session()->get(static::SESSION_KEY);
+
+        $matches = $culqiOrderId !== ''
+            && is_array($stored)
+            && hash_equals((string) $stored['id'], $culqiOrderId)
+            && (int) $stored['cart_id'] === (int) $cart->id
+            && (int) $stored['amount'] === $this->amountInCents($cart)
+            && $stored['currency'] === $cart->cart_currency_code;
+
+        if (! $matches) {
+            Log::channel('culqi')->warning('Culqi order rejected: it does not match the order created for this cart', [
+                'cart_id'         => $cart->id,
+                'received_id'     => $culqiOrderId,
+                'stored'          => $stored,
+                'cart_amount'     => $this->amountInCents($cart),
+                'cart_currency'   => $cart->cart_currency_code,
+            ]);
         }
 
-        $culqiOrderId = (string) request()->input('order_id');
-
-        if (! $culqiOrderId) {
-            return response()->json(['message' => trans('culqi::app.errors.something-went-wrong')], 400);
-        }
-
-        try {
-            $this->validateOrder($cart);
-
-            return $this->savePendingOrder($culqiOrderId, $cart);
-        } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 400);
-        }
+        return $matches;
     }
 
     /**
@@ -95,18 +154,10 @@ class OrderController extends Controller
      */
     protected function createCulqiOrder($cart)
     {
-        $secretKey = core()->getConfigData('sales.payment_methods.culqi.secret_key');
-
-        $client = new Client;
-
         try {
-            $response = $client->post('https://api.culqi.com/v2/orders', [
-                'headers' => [
-                    'Authorization' => 'Bearer '.$secretKey,
-                    'Content-Type'  => 'application/json',
-                ],
+            $response = $this->client()->post('https://api.culqi.com/v2/orders', [
                 'json' => [
-                    'amount'          => (int) round($cart->grand_total * 100),
+                    'amount'          => $this->amountInCents($cart),
                     'currency_code'   => $cart->cart_currency_code,
                     'description'     => 'Order for cart #'.$cart->id,
                     'order_number'    => 'cart-'.$cart->id.'-'.now()->timestamp,
@@ -122,13 +173,19 @@ class OrderController extends Controller
             ]);
         } catch (RequestException $e) {
             $body = $e->getResponse()
-                ? json_decode($e->getResponse()->getBody()->getContents(), true)
+                ? json_decode((string) $e->getResponse()->getBody(), true)
                 : null;
 
             throw new \Exception($body['user_message'] ?? trans('culqi::app.errors.something-went-wrong'));
         }
 
-        return json_decode($response->getBody()->getContents(), true);
+        $culqiOrder = json_decode((string) $response->getBody(), true);
+
+        if (empty($culqiOrder['id'])) {
+            throw new \Exception(trans('culqi::app.errors.something-went-wrong'));
+        }
+
+        return $culqiOrder;
     }
 
     /**
@@ -141,11 +198,7 @@ class OrderController extends Controller
      */
     protected function savePendingOrder($culqiOrderId, $cart)
     {
-        Cart::collectTotals();
-
-        $data = (new OrderResource($cart))->jsonSerialize();
-
-        $order = $this->orderRepository->create($data);
+        $order = $this->orderRepository->create((new OrderResource($cart))->jsonSerialize());
 
         $this->orderRepository->update(['status' => Order::STATUS_PENDING_PAYMENT], $order->id);
 
@@ -160,8 +213,14 @@ class OrderController extends Controller
             // real invoice once the order.status.changed webhook confirms
             // payment (see WebhookController).
             'invoice_id'     => 0,
-            'data'           => json_encode(['culqi_order_id' => $culqiOrderId]),
+            'data'           => json_encode([
+                'culqi_order_id' => $culqiOrderId,
+                'amount'         => $this->amountInCents($cart),
+                'currency_code'  => $cart->cart_currency_code,
+            ]),
         ]);
+
+        session()->forget(static::SESSION_KEY);
 
         Cart::deActivateCart();
 

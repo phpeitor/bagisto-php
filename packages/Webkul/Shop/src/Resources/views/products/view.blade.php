@@ -88,7 +88,7 @@
                 >
                     <div class="container mt-[60px] max-1180:px-5 prose prose-sm max-w-none prose-ul:text-zinc-500 prose-li:text-zinc-500 prose-ol:text-zinc-500">
                         <div class="product-description-content text-lg text-zinc-500 max-1180:text-sm">
-                            {!! html_entity_decode($product->description) !!}
+                            {!! clean_content(html_entity_decode($product->description)) !!}
                         </div>
                     </div>
                 </x-shop::tabs.item>
@@ -172,7 +172,7 @@
 
             <x-slot:content class="max-sm:px-0">
                 <div class="product-description-content mb-5 text-lg text-zinc-500 max-1180:text-sm max-md:mb-1 max-md:px-4 prose prose-sm max-w-none prose-ul:text-zinc-500 prose-li:text-zinc-500 prose-ol:text-zinc-500">
-                    {!! html_entity_decode($product->description) !!}
+                    {!! clean_content(html_entity_decode($product->description)) !!}
                 </div>
             </x-slot>
         </x-shop::accordion>
@@ -367,7 +367,7 @@
                                 {!! view_render_event('bagisto.shop.products.short_description.before', ['product' => $product]) !!}
 
                                 <div class="product-description-content mt-6 text-lg text-zinc-500 max-sm:mt-1.5 max-sm:text-sm">
-                                    {!! html_entity_decode($product->short_description) !!}
+                                    {!! clean_content(html_entity_decode($product->short_description)) !!}
                                 </div>
 
                                 {!! view_render_event('bagisto.shop.products.short_description.after', ['product' => $product]) !!}

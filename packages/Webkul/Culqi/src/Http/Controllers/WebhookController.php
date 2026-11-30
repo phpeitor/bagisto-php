@@ -121,18 +121,91 @@ class WebhookController extends Controller
         }
 
         if (in_array($state, $this->paidStates)) {
-            $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
-
-            if ($order->canInvoice()) {
-                $this->invoiceRepository->create($this->prepareInvoiceData($order));
-            }
+            $this->markOrderPaid($order, $transaction, $data);
         } elseif (in_array($state, $this->failedStates)) {
-            $this->orderRepository->update(['status' => Order::STATUS_CANCELED], $order->id);
+            $this->cancelOrder($order);
         } else {
             Log::channel('culqi')->warning('Culqi order webhook: unrecognized order state, order left pending', [
                 'culqi_order_id' => $culqiOrderId,
                 'state'          => $state,
             ]);
+        }
+    }
+
+    /**
+     * Move a pending order to processing and invoice it, but only when the
+     * amount and currency Culqi reports as paid are the order's own. Culqi
+     * retries webhooks, so an order that is no longer pending is left alone.
+     *
+     * @param  \Webkul\Sales\Contracts\Order  $order
+     * @param  \Webkul\Sales\Contracts\OrderTransaction  $transaction
+     * @return void
+     */
+    protected function markOrderPaid($order, $transaction, array $data)
+    {
+        if ($order->status !== Order::STATUS_PENDING_PAYMENT) {
+            Log::channel('culqi')->info('Culqi order webhook: order already processed, ignoring', [
+                'order_id' => $order->id,
+                'status'   => $order->status,
+            ]);
+
+            return;
+        }
+
+        $paidAmount = isset($data['amount']) ? (int) $data['amount'] : null;
+
+        $paidCurrency = $data['currency_code'] ?? null;
+
+        $expectedAmount = (int) round($order->grand_total * 100);
+
+        if (
+            $paidAmount !== $expectedAmount
+            || $paidCurrency !== $order->order_currency_code
+        ) {
+            $this->orderRepository->update(['status' => Order::STATUS_FRAUD], $order->id);
+
+            Log::channel('culqi')->critical('Culqi order webhook: paid amount does not match the order — order flagged as fraud, review it', [
+                'order_id'          => $order->id,
+                'paid_amount'       => $paidAmount,
+                'paid_currency'     => $paidCurrency,
+                'expected_amount'   => $expectedAmount,
+                'expected_currency' => $order->order_currency_code,
+            ]);
+
+            return;
+        }
+
+        $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
+
+        $order->refresh();
+
+        if ($order->canInvoice()) {
+            $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
+
+            $this->orderTransactionRepository->update(['invoice_id' => $invoice->id], $transaction->id);
+        }
+    }
+
+    /**
+     * Cancel a pending order whose Culqi payment expired or failed, returning
+     * its items to inventory (a plain status change would leave stock reserved).
+     *
+     * @param  \Webkul\Sales\Contracts\Order  $order
+     * @return void
+     */
+    protected function cancelOrder($order)
+    {
+        if ($order->status !== Order::STATUS_PENDING_PAYMENT) {
+            Log::channel('culqi')->info('Culqi order webhook: order no longer pending, not canceling', [
+                'order_id' => $order->id,
+                'status'   => $order->status,
+            ]);
+
+            return;
+        }
+
+        if (! $this->orderRepository->cancel($order->id)) {
+            $this->orderRepository->update(['status' => Order::STATUS_CANCELED], $order->id);
         }
     }
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class ComplaintBookEntry extends Model
 {
@@ -41,14 +42,41 @@ class ComplaintBookEntry extends Model
     ];
 
     /**
-     * Generates the next correlative number for the given year, e.g. "0001-2026".
+     * Creates a complaint with the next correlative of the current year, e.g. "0001-2026".
+     *
+     * The year's counter row is locked (SELECT ... FOR UPDATE) for the whole
+     * transaction, so concurrent submissions get consecutive numbers and a
+     * deleted complaint never makes a number be handed out twice.
      */
-    public static function nextCorrelative(): string
+    public static function createWithCorrelative(array $data): self
     {
-        $year = now()->year;
+        return DB::transaction(function () use ($data) {
+            $year = now()->year;
 
-        $count = static::whereYear('created_at', $year)->count() + 1;
+            DB::table('complaint_book_sequences')->insertOrIgnore([
+                'year'        => $year,
+                'last_number' => 0,
+                'created_at'  => now(),
+                'updated_at'  => now(),
+            ]);
 
-        return sprintf('%04d-%d', $count, $year);
+            $lastNumber = DB::table('complaint_book_sequences')
+                ->where('year', $year)
+                ->lockForUpdate()
+                ->value('last_number');
+
+            $number = $lastNumber + 1;
+
+            DB::table('complaint_book_sequences')
+                ->where('year', $year)
+                ->update([
+                    'last_number' => $number,
+                    'updated_at'  => now(),
+                ]);
+
+            return static::create(array_merge($data, [
+                'correlative' => sprintf('%04d-%d', $number, $year),
+            ]));
+        });
     }
 }

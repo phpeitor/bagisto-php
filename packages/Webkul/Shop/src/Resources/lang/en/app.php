@@ -1151,6 +1151,8 @@ return [
             'lookup-not-found' => 'No information was found for the document entered. Please fill in your details manually.',
             'lookup-failed' => 'The document could not be verified right now. Please fill in your details manually.',
             'lookup-unavailable' => 'Automatic verification is not available. Please fill in your details manually.',
+            'lookup-too-many' => 'Too many document lookups. Please fill in your details manually.',
+            'too-many-attempts' => 'Several complaints were filed from your connection in a short time. Please try again in :minutes minute(s) or email us.',
         ],
     ],
 

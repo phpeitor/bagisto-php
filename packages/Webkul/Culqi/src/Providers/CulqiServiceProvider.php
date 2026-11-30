@@ -51,10 +51,13 @@ class CulqiServiceProvider extends ServiceProvider
             dirname(__DIR__).'/Config/system.php', 'core'
         );
 
+        // Payment audit trail: one file per day (culqi-YYYY-MM-DD.log), kept 90 days.
+        // Stays at "info" regardless of LOG_LEVEL so every webhook received is recorded.
         $this->app['config']->set('logging.channels.culqi', [
-            'driver' => 'single',
+            'driver' => 'daily',
             'path'   => storage_path('logs/culqi.log'),
-            'level'  => 'debug',
+            'level'  => 'info',
+            'days'   => 90,
         ]);
     }
 }

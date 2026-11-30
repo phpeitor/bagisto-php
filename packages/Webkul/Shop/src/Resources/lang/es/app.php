@@ -1151,6 +1151,8 @@ return [
             'lookup-not-found' => 'No se encontró información para el documento ingresado. Completa tus datos manualmente.',
             'lookup-failed' => 'No se pudo verificar el documento en este momento. Completa tus datos manualmente.',
             'lookup-unavailable' => 'La verificación automática no está disponible. Completa tus datos manualmente.',
+            'lookup-too-many' => 'Hiciste demasiadas consultas de documento. Completa tus datos manualmente.',
+            'too-many-attempts' => 'Se registraron varios reclamos desde tu conexión en poco tiempo. Intenta nuevamente en :minutes minuto(s) o escríbenos por correo.',
         ],
     ],
 
