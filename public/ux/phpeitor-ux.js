@@ -162,14 +162,6 @@
 
     // Side view of a brain (front at the left) in the 632×510 board.
     var BRAIN_PATH = 'M282 282C262 244 280 192 322 178C342 158 382 154 406 166C432 150 476 158 492 186C516 196 526 232 512 256C528 282 510 316 484 320C476 342 448 352 428 342C412 354 392 352 382 340C358 352 318 346 304 326C282 320 272 302 282 282Z';
-    var BRAIN_FOLDS = [
-        'M300 252C320 232 344 246 360 226C372 211 394 216 400 196',
-        'M318 300C338 284 362 300 382 280C398 265 424 276 436 254',
-        'M424 190C428 210 452 214 458 234C462 250 486 250 498 238',
-        'M352 330C368 314 390 326 406 310',
-        'M406 168C398 198 420 222 412 254C406 280 426 296 446 300',
-        'M458 330C474 340 494 334 500 318',
-    ];
 
     function seeded(seed) {
         return function () {
@@ -193,18 +185,12 @@
 
         var svg = el('svg', { viewBox: '0 0 632 510', 'aria-hidden': 'true' }, box);
 
-        // ---- Brain silhouette + folds
+        // ---- Circuit brain: silhouette + inner dashed contour (PCB keep-out line)
         var brainG = el('g', { class: 'brain-g' }, svg);
         var brain = el('path', { class: 'brain', d: BRAIN_PATH }, brainG);
 
-        BRAIN_FOLDS.forEach(function (d) { el('path', { class: 'fold', d: d }, brainG); });
+        el('path', { class: 'contour', d: BRAIN_PATH, transform: 'translate(400 255) scale(.92) translate(-400 -255)' }, brainG);
 
-        el('path', { class: 'stem', d: 'M420 346C422 366 428 382 434 396' }, brainG);
-
-        // ---- Neurons: fixed pseudo-random points inside the silhouette
-        var rnd = seeded(7);
-        var neurons = [];
-        var tries = 0;
         var probe = svg.createSVGPoint ? svg.createSVGPoint() : null;
 
         function inside(x, y) {
@@ -217,73 +203,123 @@
             return Math.pow((x - 397) / 115, 2) + Math.pow((y - 255) / 88, 2) < 1;
         }
 
-        while (neurons.length < 26 && tries++ < 2000) {
-            var x = 284 + rnd() * 230;
-            var y = 164 + rnd() * 180;
-            var ok = inside(x, y) && inside(x - 9, y) && inside(x + 9, y) && inside(x, y - 9) && inside(x, y + 9);
-
-            for (var q = 0; ok && q < neurons.length; q++) {
-                if (Math.hypot(neurons[q].x - x, neurons[q].y - y) < 30) {
-                    ok = false;
-                }
-            }
-
-            if (ok) {
-                neurons.push({ x: x, y: y, links: [] });
-            }
+        // Keep a pad (and its trace) at least `m` px inside the silhouette
+        function roomy(x, y, m) {
+            return inside(x, y) && inside(x - m, y) && inside(x + m, y) && inside(x, y - m) && inside(x, y + m);
         }
 
-        // ---- Synapses: each neuron to its 2 nearest (short, faint; lit only when a signal passes)
-        var synG = el('g', {}, svg);
-        var syn = {};
+        // ---- Processor in the middle; 4 pins per side fan out with 45° bends (PCB style)
+        var CX = 400;
+        var CY = 254;
+        var HALF = 30;
+        var OFFS = [-18, -6, 6, 18];
+        var SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // top, right, bottom, left
+        var traceG = el('g', {}, brainG);
+        var traces = [];
+        var entries = [];
+        var bus = [];
+        var rnd = seeded(11);
 
-        neurons.forEach(function (a, i) {
-            neurons
-                .map(function (b, j) { return { j: j, d: Math.hypot(a.x - b.x, a.y - b.y) }; })
-                .filter(function (o) { return o.j !== i; })
-                .sort(function (m, n) { return m.d - n.d; })
-                .slice(0, 2)
-                .forEach(function (o) {
-                    var key = Math.min(i, o.j) + ':' + Math.max(i, o.j);
+        SIDES.forEach(function (dir, s) {
+            var side = [-dir[1], dir[0]]; // along the chip edge
 
-                    if (! syn[key]) {
-                        var b = neurons[o.j];
+            OFFS.forEach(function (o, k) {
+                var sx = CX + dir[0] * (HALF + 6) + side[0] * o;
+                var sy = CY + dir[1] * (HALF + 6) + side[1] * o;
+                var outer = k === 0 || k === 3;
+                var sign = o < 0 ? -1 : 1;
 
-                        syn[key] = el('line', { class: 'syn', x1: a.x, y1: a.y, x2: b.x, y2: b.y }, synG);
-                        a.links.push(o.j);
-                        b.links.push(i);
-                    }
-                });
+                // Bottom side, 3 inner pins: the bus that leaves the brain as its "stem"
+                if (s === 2 && k > 0) {
+                    var bx = sx;
+                    var d = 'M' + sx + ' ' + sy + 'V330L' + (bx + 32) + ' ' + 362 + 'V426';
+                    var bp = el('path', { class: 'trace bus', d: d }, traceG);
+
+                    bus.push(bp);
+
+                    return;
+                }
+
+                var l1 = outer ? 8 : 22;
+                var l2 = outer ? 34 : 14;
+                var p1 = [sx + dir[0] * l1, sy + dir[1] * l1];
+                var p2 = [p1[0] + dir[0] * l2 + side[0] * sign * l2, p1[1] + dir[1] * l2 + side[1] * sign * l2];
+
+                if (! roomy(p2[0], p2[1], 8)) {
+                    p2 = p1;
+                }
+
+                // Run straight out until the edge is near (random cap so pads don't line up)
+                var cap = 30 + rnd() * 90;
+                var run = 0;
+
+                while (run < cap && roomy(p2[0] + dir[0] * (run + 4), p2[1] + dir[1] * (run + 4), 11)) {
+                    run += 4;
+                }
+
+                var end = [p2[0] + dir[0] * run, p2[1] + dir[1] * run];
+                var path = el('path', {
+                    class: 'trace',
+                    d: 'M' + sx + ' ' + sy + 'L' + p1.join(' ') + 'L' + p2.join(' ') + 'L' + end.join(' '),
+                }, traceG);
+                var pad = el('circle', { class: 'pad', cx: end[0], cy: end[1], r: 3.6 }, traceG);
+                var t = { el: path, pad: pad, x: end[0], y: end[1], side: s };
+
+                traces.push(t);
+
+                if (s === 3) {
+                    entries.push(t);
+                }
+            });
         });
 
-        neurons.forEach(function (n) {
-            n.el = el('circle', { class: 'neuron', cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: 3.4 }, svg);
+        // Chip body, pins, die and label
+        var chip = el('g', { class: 'cpu' }, brainG);
+
+        SIDES.forEach(function (dir) {
+            var side = [-dir[1], dir[0]];
+
+            OFFS.forEach(function (o) {
+                var px = CX + dir[0] * (HALF + 3) + side[0] * o;
+                var py = CY + dir[1] * (HALF + 3) + side[1] * o;
+
+                el('rect', { class: 'pin', x: px - 3, y: py - 3, width: 6, height: 6, rx: 1 }, chip);
+            });
         });
 
-        // ---- Input chips, one soft curve each into the front of the brain
-        var inY = inputs.map(function (_, i, all) { return 280 + (i - (all.length - 1) / 2) * 76; });
+        el('rect', { class: 'body', x: CX - HALF, y: CY - HALF, width: HALF * 2, height: HALF * 2, rx: 7 }, chip);
+        el('rect', { class: 'die', x: CX - 17, y: CY - 17, width: 34, height: 34, rx: 3 }, chip);
+        el('circle', { class: 'dot', cx: CX - HALF + 7, cy: CY - HALF + 7, r: 2.2 }, chip);
+        el('text', { x: CX, y: CY + 5, 'text-anchor': 'middle' }, chip).textContent = 'AI';
+
+        // ---- Input chips: orthogonal + 45° traces into the left-side pads
+        var inY = inputs.map(function (_, i, all) { return 268 + (i - (all.length - 1) / 2) * 64; });
         var wires = [];
 
+        entries.sort(function (a, b) { return a.y - b.y; });
+
         inputs.forEach(function (label, i) {
-            var target = neurons.reduce(function (best, n, k) {
-                var d = Math.hypot(n.x - 290, n.y - (230 + i * 22));
+            var t = entries[Math.min(i, entries.length - 1)] || traces[0];
+            var dy = t.y - inY[i];
+            var x0 = Math.max(176, Math.min(214, t.x - 14 - Math.abs(dy)));
+            var wire = el('path', {
+                class: 'wire',
+                d: 'M160 ' + inY[i] + 'H' + x0 + 'L' + (x0 + Math.abs(dy)) + ' ' + t.y + 'H' + t.x,
+            }, svg);
 
-                return d < best.d ? { k: k, d: d } : best;
-            }, { k: 0, d: Infinity });
-            var n = neurons[target.k];
-            var wire = el('path', { class: 'wire', d: 'M160 ' + inY[i] + 'C215 ' + inY[i] + ' ' + (n.x - 70) + ' ' + n.y + ' ' + n.x + ' ' + n.y }, svg);
-
-            svg.insertBefore(wire, brainG);
-            wires.push({ el: wire, to: target.k });
+            // over the brain fill, under the board traces: it reaches its pad
+            brainG.insertBefore(wire, traceG);
+            wires.push({ el: wire, to: t });
 
             var g = el('g', { class: 'chip' }, svg);
 
             el('rect', { x: 28, y: inY[i] - 18, width: 132, height: 36, rx: 10 }, g);
-            el('text', { x: 94, y: inY[i] + 5, 'text-anchor': 'middle' }, g).textContent = label.trim();
+            el('circle', { class: 'led', cx: 44, cy: inY[i], r: 3 }, g);
+            el('text', { x: 98, y: inY[i] + 5, 'text-anchor': 'middle' }, g).textContent = label.trim();
+            wires[i].chip = g;
         });
 
-        // ---- Output chip under the brain stem
-        var outWire = el('path', { class: 'wire', d: 'M434 396C436 410 438 418 438 426' }, svg);
+        // ---- Output chip at the end of the bus
         var outChip = el('g', { class: 'chip out' }, svg);
 
         el('rect', { x: 368, y: 426, width: 140, height: 38, rx: 12 }, outChip);
@@ -312,10 +348,10 @@
             node._hot = setTimeout(function () { node.classList.remove('is-hot'); }, ms);
         }
 
-        // A dot rides an SVG path (wire) with getPointAtLength.
-        function ride(path, ms, done) {
+        // A dot rides an SVG path with getPointAtLength (backwards when `rev`).
+        function ride(path, ms, done, rev) {
             var len = path.getTotalLength();
-            var dot = el('circle', { class: 'pulse', r: 4 }, svg);
+            var dot = el('rect', { class: 'pulse', width: 6, height: 6, rx: 1 }, svg);
             var start = null;
 
             hot(path, ms + 250);
@@ -324,10 +360,10 @@
                 start = start || now;
 
                 var t = Math.min((now - start) / ms, 1);
-                var p = path.getPointAtLength(len * t);
+                var p = path.getPointAtLength(len * (rev ? 1 - t : t));
 
-                dot.setAttribute('cx', p.x);
-                dot.setAttribute('cy', p.y);
+                dot.setAttribute('x', p.x - 3);
+                dot.setAttribute('y', p.y - 3);
 
                 if (t < 1) {
                     window.requestAnimationFrame(step);
@@ -343,48 +379,48 @@
 
         var fires = 0;
 
-        // Input → neuron → 3-5 hops through the brain → stem → "Agente IA"
+        // Input chip → wire → left pad → trace into the CPU → CPU computes → 1-2 traces out
+        // to their pads; every 3rd result goes down the bus to "Agente IA".
         function fire() {
             var w = wires[Math.floor(Math.random() * wires.length)];
 
-            ride(w.el, 520, function () {
-                var cur = w.to;
-                var seen = {};
-                var hops = 3 + Math.floor(Math.random() * 3);
+            hot(w.chip, 400);
+            ride(w.el, 480, function () {
+                hot(w.to.pad, 500);
+                ride(w.to.el, 360, function () {
+                    hot(chip, 420);
 
-                (function hop(n) {
-                    seen[cur] = 1;
-                    hot(neurons[cur].el, 650);
+                    var outs = traces.filter(function (t) { return t.side !== 3; });
+                    var n = 1 + Math.floor(Math.random() * 2);
 
-                    var next = neurons[cur].links.filter(function (j) { return ! seen[j]; });
-
-                    if (n >= hops || ! next.length) {
-                        // reached the end of the thought: the brain glows and answers
-                        if (++fires % 3 === 0) {
-                            hot(brain, 450);
-                            ride(outWire, 260, function () { hot(outChip, 520); });
-                        }
-
-                        return;
+                    for (var k = 0; k < n; k++) {
+                        (function (t, delay) {
+                            setTimeout(function () {
+                                ride(t.el, 420, function () { hot(t.pad, 650); });
+                            }, delay);
+                        })(outs[Math.floor(Math.random() * outs.length)], k * 120);
                     }
 
-                    var to = next[Math.floor(Math.random() * next.length)];
-
-                    hot(syn[Math.min(cur, to) + ':' + Math.max(cur, to)], 600);
-                    cur = to;
-                    setTimeout(function () { hop(n + 1); }, 140);
-                })(0);
+                    if (++fires % 3 === 0) {
+                        hot(brain, 450);
+                        bus.forEach(function (b, i) {
+                            setTimeout(function () { ride(b, 520, i === 1 ? function () { hot(outChip, 520); } : null); }, i * 70);
+                        });
+                    }
+                }, true);
             });
         }
 
-        // Every few seconds the whole brain "thinks": a wave from front to back.
+        // Every few seconds the whole board "thinks": a ring of light from the CPU outwards.
         function think() {
-            neurons.forEach(function (n) {
-                setTimeout(function () { hot(n.el, 420); }, (n.x - 280) * 3.2);
+            hot(chip, 900);
+            traces.forEach(function (t) {
+                var d = Math.hypot(t.x - CX, t.y - CY);
+
+                setTimeout(function () { hot(t.el, 380); hot(t.pad, 420); }, d * 6);
             });
             hot(brain, 1100);
         }
-
         var running = false;
         var progress = 0;
         var ticks = 0;
@@ -603,6 +639,26 @@
     };
     var KB_COLORS = ['#F54E00', '#E4E2D6', '#A78BFA', '#F54E00'];
 
+    /* The card is a flex item: it stretches to the height of its taller sibling (and can be
+     * wider than the image on big screens), so an overlay with inset:0 drifts off the photo.
+     * Pin the overlay to the image's own box and keep it pinned on resize / lazy load. */
+    function pinToImage(root, img) {
+        function sync() {
+            root.style.left = img.offsetLeft + 'px';
+            root.style.top = img.offsetTop + 'px';
+            root.style.width = img.offsetWidth + 'px';
+            root.style.height = img.offsetHeight + 'px';
+        }
+
+        sync();
+        img.addEventListener('load', sync);
+        window.addEventListener('resize', sync);
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(sync).observe(img);
+        }
+    }
+
     function buildKeyboard(img) {
         var card = img.parentElement;
 
@@ -613,6 +669,7 @@
         card.classList.add('ux-kb-card');
 
         var root = hel('div', { class: 'ux-kb', 'aria-hidden': 'true' }, card);
+        pinToImage(root, img);
         var term = hel('div', { class: 'ux-kb__term' }, root);
         var prompt = hel('span', { class: 'ux-kb__prompt' }, term);
         var typed = hel('span', { class: 'ux-kb__typed' }, term);
@@ -844,10 +901,14 @@
 
         var root = hel('div', { class: 'ux-hw', 'aria-hidden': 'true' }, card);
 
+        pinToImage(root, img);
+
         // Monitors: [x, y, w, h, clip polygon in % of that box]
         var screens = [
             { box: [838, 279, 148, 196], clip: '19% 0, 100% 0, 100% 98%, 8% 92%, 0 62%, 19% 62%' },
             { box: [1044, 279, 158, 286], clip: '1% 0, 100% 0, 100% 100%, 20% 95%, 9% 85%, 2% 60%' },
+            // Third CRT, cut by the right edge: tall and narrow glass with a curved left side
+            { box: [1290, 285, 110, 395], clip: '10% 0, 100% 0, 100% 100%, 35% 100%, 14% 95%, 4% 80%, 0 55%, 2% 20%' },
         ].map(function (m) {
             var scr = hel('div', { class: 'ux-hw__scr' }, root);
 
@@ -952,6 +1013,8 @@
             code.insertBefore(line, cursor);
             line.innerHTML = paint(text);
             line.style.setProperty('--n', text.length);
+            meterSet(lines + 1);
+            scopeTick(true);
 
             if (++lines >= PHP_LINES.length) {
                 busy = true;
@@ -1002,6 +1065,41 @@
 
         brand.innerHTML = 'PHP<br>EITOR<b>.</b>';
 
+        // Third monitor: vertical 8-bit oscilloscope + BUILD meter that fills line by line
+        var scope = hel('div', { class: 'ux-hw__scope' }, screens[2]);
+
+        scope.innerHTML = '<svg viewBox="0 0 40 60" preserveAspectRatio="none"><polyline /></svg>';
+
+        var wave = scope.querySelector('polyline');
+        var meter = hel('div', { class: 'ux-hw__meter' }, screens[2]);
+        var pct = hel('span', { class: 'ux-hw__pct' }, meter);
+        var cellsBox = hel('span', { class: 'ux-hw__cells' }, meter);
+        var cells = PHP_LINES.map(function () { return hel('i', {}, cellsBox); });
+        var phase = 0;
+
+        function scopeTick(hot) {
+            var pts = [];
+            var amp = hot ? 13 : 6;
+
+            phase += hot ? 1.4 : .7;
+
+            for (var y = 0; y <= 60; y += 3) {
+                var x = 20 + Math.sin(y * .32 + phase) * amp + (Math.random() - .5) * (hot ? 6 : 2);
+
+                pts.push(Math.round(x) + ',' + y);
+            }
+
+            wave.setAttribute('points', pts.join(' '));
+        }
+
+        function meterSet(n) {
+            pct.textContent = ('0' + Math.round(n / PHP_LINES.length * 99)).slice(-2) + '%';
+            cells.forEach(function (c, i) { c.classList.toggle('is-on', i < n); });
+        }
+
+        meterSet(0);
+        scopeTick(false);
+
         function compile() {
             busy = true;
             screens.forEach(function (scr) { scr.classList.add('is-flash'); });
@@ -1012,12 +1110,16 @@
                 screens.forEach(function (scr) { scr.classList.remove('is-flash'); });
                 code.classList.add('is-off');
                 brand.classList.add('is-on');
+                meter.classList.add('is-ok');
+                pct.textContent = 'OK';
             }, 260);
 
             setTimeout(function () {
                 brand.classList.remove('is-on');
                 code.querySelectorAll('.ux-hw__line').forEach(function (l) { l.remove(); });
                 code.classList.remove('is-off');
+                meter.classList.remove('is-ok');
+                meterSet(0);
                 lines = 0;
                 busy = false;
             }, 2600);
@@ -1047,6 +1149,7 @@
 
             ticks++;
             eqTick();
+            scopeTick(false);
 
             var board = Math.random() < boards[0].weight ? boards[0] : boards[1];
             var key = flashKey(board);

@@ -81,6 +81,26 @@
         $pxFlow = in_array($page->url_key, ['whats-new'], true);
     @endphp
 
+    <!-- Breadcrumb + editorial header (same look as the compare / search pages) -->
+    <header class="container mt-8 px-[60px] max-lg:px-8 ux-page-head">
+        @if (core()->getConfigData('general.general.breadcrumbs.shop'))
+            <div class="ux-page-head__crumbs max-lg:hidden">
+                <x-shop::breadcrumbs name="cms" :entity="$page" />
+            </div>
+        @endif
+
+        <h1
+            class="ux-page-head__title"
+            data-ux-kicker="{{ core()->getCurrentChannel()->name }}"
+        >
+            {{ $page->page_title }}
+        </h1>
+
+        @if ($page->meta_description && $page->meta_description !== $page->page_title)
+            <p class="ux-page-head__lead">{{ $page->meta_description }}</p>
+        @endif
+    </header>
+
     <!-- Page Content -->
     <div
         class="container mt-8 px-[60px] max-lg:px-8 cms-content"

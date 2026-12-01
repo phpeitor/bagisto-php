@@ -102,3 +102,9 @@ Breadcrumbs::for('product', function (BreadcrumbTrail $trail, $entity) {
     $trail->parent('home');
     $trail->push($entity->name ?? '', route('shop.product_or_category.index', $entity->url_key));
 });
+
+// Home > CMS page (Nosotros, Novedades, políticas...)
+Breadcrumbs::for('cms', function (BreadcrumbTrail $trail, $entity) {
+    $trail->parent('home');
+    $trail->push($entity->page_title ?? '', route('shop.cms.page', $entity->url_key));
+});

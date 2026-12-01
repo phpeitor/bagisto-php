@@ -28,9 +28,9 @@
         @endif
 
         <div class="mt-8 flex items-center justify-between max-md:mt-5">
-            <h2 data-ux-kicker="@lang('shop::app.ux.search-kicker')" class="ux-search-title break-all text-2xl font-medium max-sm:text-base">
+            <h1 data-ux-kicker="@lang('shop::app.ux.search-kicker')" class="ux-search-title break-all text-2xl font-medium max-sm:text-base">
                 <span v-text="'{{ preg_replace('/[,\\"\\\']+/', '', $title) }}'" ></span>
-            </h2>
+            </h1>
         </div>
 
         @if ($searchInstead)
