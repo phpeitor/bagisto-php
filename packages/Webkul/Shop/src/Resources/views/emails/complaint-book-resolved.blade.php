@@ -1,25 +1,19 @@
-@component('shop::emails.layout')
-    <p style="font-size: 16px;color: #384860;line-height: 24px;margin-bottom: 24px;">
-        @lang('shop::app.emails.complaint-book.greeting', ['name' => $complaint->first_name])
-    </p>
-
-    <p style="font-size: 16px;color: #384860;line-height: 24px;margin-bottom: 24px;">
-        @lang('shop::app.emails.complaint-book.resolved-intro', ['correlative' => $complaint->correlative])
-    </p>
+@component('shop::emails.layout', ['preheader' => trans('shop::app.emails.complaint-book.resolved-subject', ['correlative' => $complaint->correlative])])
+    @include('shop::emails.partials.heading', [
+        'kicker'   => trans('shop::app.emails.layout.kicker-complaint'),
+        'title'    => trans('shop::app.emails.complaint-book.resolved-subject', ['correlative' => $complaint->correlative]),
+        'greeting' => trans('shop::app.emails.complaint-book.greeting', ['name' => $complaint->first_name]),
+        'intro'    => trans('shop::app.emails.complaint-book.resolved-intro', ['correlative' => e($complaint->correlative)]),
+    ])
 
     @if ($complaint->admin_notes)
-        <div style="margin-bottom: 24px; padding: 20px; border: 1px solid #E3E9E5; border-radius: 8px;">
-            <p style="font-size: 13px;text-transform: uppercase;letter-spacing: .04em;color: #9AA0AC;margin: 0 0 12px;">
-                @lang('shop::app.emails.complaint-book.resolved-response')
-            </p>
-
-            <p style="font-size: 14px;color: #384860;line-height: 20px;margin: 0;">
-                {{ $complaint->admin_notes }}
-            </p>
-        </div>
+        @include('shop::emails.partials.panel', [
+            'title' => trans('shop::app.emails.complaint-book.resolved-response'),
+            'quote' => $complaint->admin_notes,
+        ])
     @endif
 
-    <p style="font-size: 16px;color: #384860;line-height: 24px;margin-bottom: 40px;">
+    <p style="margin: 16px 0 0; font-size: 15px; line-height: 1.65; color: #5A5852;">
         @lang('shop::app.emails.complaint-book.resolved-footer')
     </p>
 @endcomponent

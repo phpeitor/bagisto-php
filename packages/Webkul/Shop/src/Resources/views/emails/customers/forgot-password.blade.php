@@ -1,24 +1,15 @@
-@component('shop::emails.layout')
-    <div style="margin-bottom: 34px;">
-        <p style="font-weight: bold;font-size: 20px;color: #121A26;line-height: 24px;margin-bottom: 24px">
-            @lang('shop::app.emails.dear', ['customer_name' => $userName]), 👋
-        </p>
+{{-- Reset password (customer). Pieces: shop::emails.partials.* --}}
+@component('shop::emails.layout', ['preheader' => trans('shop::app.emails.customers.forgot-password.greeting')])
+    @include('shop::emails.partials.heading', [
+        'kicker'   => trans('shop::app.emails.layout.kicker-security'),
+        'title'    => trans('shop::app.emails.customers.forgot-password.greeting'),
+        'greeting' => trans('shop::app.emails.layout.hello', ['name' => $userName]),
+        'intro'    => e(trans('shop::app.emails.customers.forgot-password.description')),
+    ])
 
-        <p style="font-size: 16px;color: #384860;line-height: 24px;">
-            @lang('shop::app.emails.customers.forgot-password.greeting')
-        </p>
-    </div>
-
-    <p style="font-size: 16px;color: #384860;line-height: 24px;margin-bottom: 40px">
-        @lang('shop::app.emails.customers.forgot-password.description')
-    </p>
-
-    <div style="display: flex;margin-bottom: 95px">
-        <a
-            href="{{ route('shop.customers.reset_password.create', $token) }}"
-            style="padding: 16px 45px;justify-content: center;align-items: center;gap: 10px;border-radius: 2px;background: #060C3B;color: #FFFFFF;text-decoration: none;text-transform: uppercase;font-weight: 700;"
-        >
-            @lang('shop::app.emails.customers.forgot-password.reset-password')
-        </a>
-    </div>
+    @include('shop::emails.partials.button', [
+        'href'  => route('shop.customers.reset_password.create', $token),
+        'label' => trans('shop::app.emails.customers.forgot-password.reset-password'),
+        'fallback' => true,
+    ])
 @endcomponent

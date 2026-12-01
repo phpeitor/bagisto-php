@@ -1,11 +1,10 @@
-@component('shop::emails.layout')
-    <div style="margin-bottom: 34px;">
-        <p style="font-weight: bold;font-size: 20px;color: #121A26;line-height: 24px;margin-bottom: 24px">
-            @lang('shop::app.emails.dear', ['customer_name' => $customerNote->customer->name]), 👋
-        </p>
-    </div>
+@component('shop::emails.layout', ['preheader' => trans('shop::app.emails.customers.commented.subject')])
+    @include('shop::emails.partials.heading', [
+        'kicker'   => trans('shop::app.emails.layout.kicker-account'),
+        'title'    => trans('shop::app.emails.customers.commented.subject'),
+        'greeting' => trans('shop::app.emails.layout.hello', ['name' => $customerNote->customer->name]),
+        'intro'    => null,
+    ])
 
-    <p style="font-size: 16px;color: #384860;line-height: 24px;margin-bottom: 40px">
-        @lang('shop::app.emails.customers.commented.description', ['note' => $customerNote->note]),
-    </p>
+    @include('shop::emails.partials.panel', ['quote' => $customerNote->note])
 @endcomponent

@@ -1261,6 +1261,32 @@ return [
         'dear' => 'Estimado/a :customer_name',
         'thanks' => 'Si necesita ayuda, contáctenos en <a href=":link" style=":style">:email</a>.<br/>¡Gracias!',
 
+        'layout' => [
+            'hello'           => 'Hola, :name',
+            'store'           => 'Ir a la tienda',
+            'account'         => 'Mi cuenta',
+            'contact'         => 'Contacto',
+            'button-fallback' => '¿El botón no funciona? Copia y pega este enlace en tu navegador:',
+            'tracking'        => 'N.° de seguimiento',
+            'kicker-order'    => 'Pedido #:id',
+            'kicker-invoice'  => 'Factura #:id',
+            'kicker-account'  => 'Tu cuenta',
+            'kicker-security' => 'Seguridad',
+            'kicker-news'     => 'Boletín',
+            'kicker-contact'  => 'Formulario de contacto',
+            'kicker-privacy'  => 'Privacidad de datos',
+            'kicker-complaint' => 'Libro de Reclamaciones',
+            'kicker-admin'    => 'Panel de administración',
+            'contact-name'    => 'Nombre',
+            'contact-email'   => 'Correo',
+            'contact-phone'   => 'Teléfono',
+            'contact-message' => 'Mensaje',
+            'view-order'       => 'Ver mi pedido',
+            'view-order-admin' => 'Ver pedido en el panel',
+            'view-customer'    => 'Ver cliente',
+            'view-request'     => 'Ver solicitud',
+        ],
+
         'customers' => [
             'registration' => [
                 'credentials-description' => 'Su cuenta ha sido creada. Los detalles de su cuenta se encuentran a continuación:',
@@ -1300,7 +1326,7 @@ return [
             'subscribed' => [
                 'description' => '¡Felicidades y bienvenido a nuestra comunidad de boletines! Estamos encantados de tenerte a bordo y mantenerte al día con las últimas noticias, tendencias y ofertas exclusivas.',
                 'greeting' => '¡Bienvenido a nuestro boletín!',
-                'subject' => '¡Usted! Suscríbase a nuestro boletín',
+                'subject' => '¡Te suscribiste a nuestro boletín!',
                 'unsubscribe' => 'Darse de baja',
             ],
 
@@ -1309,11 +1335,11 @@ return [
                 'new-update-request' => 'Nueva solicitud para actualizar datos',
 
                 'new-request' => [
-                    'delete-summary' => 'خلاصه درخواست حذف',
+                    'delete-summary' => 'Resumen de la solicitud de eliminación',
                     'message' => 'Mensaje : ',
                     'request-status' => 'Estado de la solicitud : ',
                     'request-type' => 'Tipo de solicitud : ',
-                    'update-summary' => 'خلاصه درخواست به‌روزرسانی',
+                    'update-summary' => 'Resumen de la solicitud de actualización',
                 ],
 
                 'status-update' => [

@@ -1,24 +1,14 @@
-@component('admin::emails.layout')
-    <div style="margin-bottom: 34px;">
-        <p style="font-weight: bold;font-size: 20px;color: #121A26;line-height: 24px;margin-bottom: 24px">
-            @lang('admin::app.emails.dear', ['admin_name' => $userName]), 👋
-        </p>
+@component('admin::emails.layout', ['preheader' => trans('admin::app.emails.admin.forgot-password.greeting')])
+    @include('shop::emails.partials.heading', [
+        'kicker'   => trans('shop::app.emails.layout.kicker-admin'),
+        'title'    => trans('admin::app.emails.admin.forgot-password.greeting'),
+        'greeting' => trans('shop::app.emails.layout.hello', ['name' => $userName]),
+        'intro'    => e(trans('admin::app.emails.admin.forgot-password.description')),
+    ])
 
-        <p style="font-size: 16px;color: #384860;line-height: 24px;">
-            @lang('admin::app.emails.admin.forgot-password.greeting')
-        </p>
-    </div>
-
-    <p style="font-size: 16px;color: #384860;line-height: 24px;margin-bottom: 40px">
-        @lang('admin::app.emails.admin.forgot-password.description')
-    </p>
-
-    <div style="display: flex;margin-bottom: 95px">
-        <a
-            href="{{ route('admin.reset_password.create', $token) }}"
-            style="padding: 16px 45px;justify-content: center;align-items: center;gap: 10px;border-radius: 2px;background: #060C3B;color: #FFFFFF;text-decoration: none;text-transform: uppercase;font-weight: 700;"
-        >
-            @lang('admin::app.emails.admin.forgot-password.reset-password')
-        </a>
-    </div>
+    @include('shop::emails.partials.button', [
+        'href'  => route('admin.reset_password.create', $token),
+        'label' => trans('admin::app.emails.admin.forgot-password.reset-password'),
+        'fallback' => true,
+    ])
 @endcomponent
