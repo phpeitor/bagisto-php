@@ -1455,6 +1455,8 @@ return [
             'kicker'     => 'Error :code',
             'search'     => 'Busca una plantilla…',
             'search-btn' => 'Buscar',
+            'kart-404'   => 'Se salió de la pista',
+            'kart-403'   => 'Pista cerrada',
         ],
 
         'social-continue' => 'Continuar con :provider',

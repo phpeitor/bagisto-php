@@ -15,7 +15,11 @@
                 <x-admin::brand-logo :height="36" />
             </a>
 
-            <p class="ux-adm-error__code" aria-hidden="true">{{ $errorCode }}</p>
+            @if (in_array($errorCode, [403, 404]))
+                @include('shop::errors.kart')
+            @else
+                <p class="ux-adm-error__code" aria-hidden="true">{{ $errorCode }}</p>
+            @endif
 
             <p class="ux-adm-error__kicker">Error {{ $errorCode }}</p>
 
