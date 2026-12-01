@@ -62,6 +62,13 @@
                 object-position: 30% 50%;
             }
 
+            /* Kart clips (login only): dark backdrop, elephant faces the camera so it stays centred */
+            .adm-stage--kart {
+                background: #141416 url("{{ asset('media/kart/reposo.webp') }}") center / cover no-repeat;
+            }
+
+            .adm-stage--kart video { object-position: 50% 50%; }
+
             /* Desktop: stage on the right, so the elephant (facing left) looks at the form */
             .adm-stage { order: 2; }
 
@@ -179,6 +186,7 @@
                 .adm-stage { order: 0; }
                 .adm-stage { min-height: 0; aspect-ratio: 16 / 10; }
                 .adm-stage video { object-position: 35% 20%; }
+                .adm-stage--kart video { object-position: 50% 45%; }
                 .adm-login__form { padding: 26px 22px 24px; }
                 .adm-login__logo { margin-bottom: 16px; }
             }

@@ -8,7 +8,7 @@
         <div class="adm-login__glow" aria-hidden="true"></div>
 
         <div class="adm-login__card">
-            @include('admin::users.partials.auth-stage')
+            @include('admin::users.partials.auth-stage', ['clips' => 'kart'])
 
             <!-- Form -->
             <div class="adm-login__form" data-adm-card>
