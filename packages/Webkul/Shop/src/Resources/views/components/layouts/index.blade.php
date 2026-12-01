@@ -17,8 +17,15 @@
         {{-- Every tab reads "<page> · Metadatape Store"; the home title already is the brand. --}}
         @php
             $uxBrand = 'Metadatape Store';
+            // Slots arrive already escaped ("What&#039;s New"): decode before {{ }} escapes once more,
+            // otherwise the tab showed "What&amp;#039;s New".
+            $uxTitle = html_entity_decode(strip_tags((string) ($title ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
             // Drop a brand already typed in the SEO title ("Metadatape Store - SaaS") to avoid doubling it.
-            $uxTitle = trim(preg_replace('/\s*[-–—|·:]?\s*'.preg_quote($uxBrand, '/').'\s*[-–—|·:]?\s*/iu', ' ', strip_tags((string) ($title ?? ''))));
+            $uxTitle = trim(preg_replace('/\s*[-–—|·:]?\s*'.preg_quote($uxBrand, '/').'\s*[-–—|·:]?\s*/iu', ' ', $uxTitle));
+
+            // Same for the short brand at either end ("What's New - Metadatape"), never in the middle.
+            $uxTitle = trim(preg_replace('/^\s*Metadatape\s*[-–—|·:]\s*|\s*[-–—|·:]\s*Metadatape\s*$/iu', '', $uxTitle));
         @endphp
 
         <title>{{ $uxTitle === '' ? $uxBrand : $uxTitle.' · '.$uxBrand }}</title>
