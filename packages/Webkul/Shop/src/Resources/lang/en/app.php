@@ -1238,6 +1238,8 @@ return [
             'remove' => 'Remove Coupon',
             'subtotal' => 'Subtotal',
             'success-apply' => 'Coupon code applied successfully.',
+            'login-required' => 'Sign in or create an account to use this coupon: it is for your first order.',
+            'first-order-only' => 'This coupon is for the first order only and your account already has orders.',
             'usage-limit-exceeded' => 'This coupon code has reached its usage limit and is no longer valid.',
         ],
 

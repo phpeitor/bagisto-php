@@ -3803,6 +3803,8 @@ return [
                         'redirection-link' => 'Redirection Link',
                         'coupon-code' => 'Coupon code',
                         'coupon-code-info' => 'Shown in the top bar with a copy button. It must exist as a coupon of a cart rule (Marketing › Promotions › Cart Rules) to give the discount.',
+                        'coupon-first-order' => 'First order only',
+                        'coupon-first-order-info' => 'The coupon requires signing in and only works if the customer has no orders yet (canceled ones do not count).',
                     ],
 
                     'copyright-content' => [

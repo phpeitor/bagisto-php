@@ -227,6 +227,22 @@ class CartController extends APIController
                 }
 
                 if ($coupon->cart_rule->status) {
+                    // First-order coupon: say why instead of a generic "not found".
+                    $cartRuleHelper = app(\Webkul\CartRule\Helpers\CartRule::class);
+
+                    if ($cartRuleHelper->isFirstOrderCoupon($coupon->code)) {
+                        $customerId = auth()->guard('customer')->id();
+
+                        if (! $customerId || ! $cartRuleHelper->isFirstOrder($customerId)) {
+                            return (new JsonResource([
+                                'data' => new CartResource(Cart::getCart()),
+                                'message' => trans($customerId
+                                    ? 'shop::app.checkout.coupon.first-order-only'
+                                    : 'shop::app.checkout.coupon.login-required'),
+                            ]))->response()->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
+                        }
+                    }
+
                     if (Cart::getCart()->coupon_code == $coupon->code) {
                         return (new JsonResource([
                             'data' => new CartResource(Cart::getCart()),
@@ -246,7 +262,7 @@ class CartController extends APIController
 
                 return (new JsonResource([
                     'data' => new CartResource(Cart::getCart()),
-                    'message' => trans('Coupon not found.'),
+                    'message' => trans('shop::app.checkout.coupon.invalid'),
                 ]))->response()->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
             }
         } catch (\Exception $e) {

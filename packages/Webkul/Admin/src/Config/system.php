@@ -104,6 +104,13 @@ return [
                 'info' => 'admin::app.configuration.index.general.content.header-offer.coupon-code-info',
                 'type' => 'text',
                 'validation' => 'max:30',
+            ], [
+                // Only logged-in customers without previous orders (Helpers\CartRule).
+                'name' => 'coupon_first_order',
+                'title' => 'admin::app.configuration.index.general.content.header-offer.coupon-first-order',
+                'info' => 'admin::app.configuration.index.general.content.header-offer.coupon-first-order-info',
+                'type' => 'boolean',
+                'default' => 1,
             ],
         ],
     ], [

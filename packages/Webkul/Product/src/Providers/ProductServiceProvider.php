@@ -34,7 +34,10 @@ class ProductServiceProvider extends ServiceProvider
         ProductProxy::observe(ProductObserver::class);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
-            $schedule->command('indexer:index --type=price')->dailyAt('00:01');
+            // The log line ("The code took …") proves the nightly run happened.
+            $schedule->command('indexer:index --type=price')
+                ->dailyAt('00:01')
+                ->appendOutputTo(storage_path('logs/indexer-precios.log'));
         });
 
         $this->app->register(EventServiceProvider::class);

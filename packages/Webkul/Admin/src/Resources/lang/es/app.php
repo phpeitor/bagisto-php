@@ -3803,6 +3803,8 @@ return [
                         'redirection-link' => 'Enlace de Redirección',
                         'coupon-code' => 'Código de cupón',
                         'coupon-code-info' => 'Se muestra en la barra superior con un botón para copiarlo. Debe existir como cupón de una regla de carrito (Marketing › Promociones › Reglas del carrito) para que descuente.',
+                        'coupon-first-order' => 'Solo primer pedido',
+                        'coupon-first-order-info' => 'El cupón exige iniciar sesión y solo funciona si el cliente aún no tiene pedidos (los cancelados no cuentan).',
                     ],
 
                     'copyright-content' => [
