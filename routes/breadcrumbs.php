@@ -67,6 +67,12 @@ Breadcrumbs::for('reviews', function (BreadcrumbTrail $trail) {
     $trail->push(trans('shop::app.layouts.reviews'), route('shop.customers.account.reviews.index'));
 });
 
+// Home > My Account > GDPR
+Breadcrumbs::for('gdpr', function (BreadcrumbTrail $trail) {
+    $trail->parent('account');
+    $trail->push(trans('shop::app.customers.account.gdpr.index.title'), route('shop.customers.account.gdpr.index'));
+});
+
 // Home > My Account > Wishlist
 Breadcrumbs::for('wishlist', function (BreadcrumbTrail $trail) {
     $trail->parent('account');

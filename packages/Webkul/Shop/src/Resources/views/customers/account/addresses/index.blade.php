@@ -152,21 +152,12 @@
 
         @else
             <!-- Address Empty Page -->
-            <div class="grid items-center w-full py-32 m-auto text-center place-content-center justify-items-center">
-                <img 
-                    class="max-md:h-[100px] max-md:w-[100px]"
-                    src="{{ bagisto_asset('images/no-address.png') }}" 
-                    alt="Empty Address" 
-                    title=""
-                >
-                
-                <p
-                    class="text-xl max-md:text-sm"
-                    role="heading"
-                >
-                    @lang('shop::app.customers.account.addresses.index.empty-address')
-                </p>
-            </div>    
+            @include('shop::customers.account.partials.empty', [
+                'icon'  => 'address',
+                'title' => trans('shop::app.customers.account.addresses.index.empty-address'),
+                'text'  => trans('shop::app.ux.account.empty-address-text'),
+                'cta'   => ['url' => route('shop.customers.account.addresses.create'), 'label' => trans('shop::app.customers.account.addresses.index.add-address')],
+            ])
         @endif
     </div>
 </x-shop::layouts.account>
