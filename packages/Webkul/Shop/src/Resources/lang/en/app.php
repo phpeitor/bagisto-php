@@ -1455,6 +1455,8 @@ return [
             'kicker'     => 'Error :code',
             'search'     => 'Search a template…',
             'search-btn' => 'Search',
+            'kart-404'   => 'Off the track',
+            'kart-403'   => 'Track closed',
         ],
 
         'social-continue' => 'Continue with :provider',

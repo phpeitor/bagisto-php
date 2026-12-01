@@ -19,7 +19,11 @@
         </a>
 
         <div class="ux-error__body">
-            <p class="ux-error__code" aria-hidden="true">{{ $errorCode }}</p>
+            @if (in_array($errorCode, [403, 404]))
+                @include('shop::errors.kart')
+            @else
+                <p class="ux-error__code" aria-hidden="true">{{ $errorCode }}</p>
+            @endif
 
             <p class="ux-error__kicker">@lang('shop::app.ux.error.kicker', ['code' => $errorCode])</p>
 
