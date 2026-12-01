@@ -153,14 +153,30 @@
         type="text/x-template"
         id="v-currency-switcher-template"
     >
-        <div class="my-2.5 grid gap-1 overflow-auto max-md:my-0 sm:max-h-[500px]">
+        <!-- Same menu as the language one (phpeitor-ux.css .ux-switch-menu) -->
+        <div
+            class="ux-switch-menu"
+            role="menu"
+        >
             <span
-                class="cursor-pointer px-5 py-2 text-base hover:bg-gray-100"
+                class="ux-switch-menu__item"
+                :class="{'is-active': currency.code == '{{ core()->getCurrentCurrencyCode() }}'}"
                 v-for="currency in currencies"
-                :class="{'bg-gray-100': currency.code == '{{ core()->getCurrentCurrencyCode() }}'}"
+                role="menuitemradio"
+                tabindex="0"
+                :aria-checked="currency.code == '{{ core()->getCurrentCurrencyCode() }}' ? 'true' : 'false'"
                 @click="change(currency)"
+                @keydown.enter.prevent="change(currency)"
+                @keydown.space.prevent="change(currency)"
             >
-                @{{ currency.symbol + ' ' + currency.code }}
+                <span class="ux-switch-menu__sym">@{{ currency.symbol }}</span>
+
+                <span class="ux-switch-menu__name">@{{ currency.code }}</span>
+
+                <span
+                    class="ux-switch-menu__check"
+                    aria-hidden="true"
+                >✓</span>
             </span>
         </div>
     </script>
@@ -169,13 +185,13 @@
         type="text/x-template"
         id="v-locale-switcher-template"
     >
-        <!-- Rounded items inset in the panel, ✓ on the active one (phpeitor-ux.css .ux-locale-menu) -->
+        <!-- Rounded items inset in the panel, ✓ on the active one (phpeitor-ux.css .ux-switch-menu) -->
         <div
-            class="ux-locale-menu"
+            class="ux-switch-menu"
             role="menu"
         >
             <span
-                class="ux-locale-menu__item"
+                class="ux-switch-menu__item"
                 :class="{'is-active': locale.code == '{{ app()->getLocale() }}'}"
                 v-for="locale in locales"
                 role="menuitemradio"
@@ -192,10 +208,10 @@
                     alt=""
                 />
 
-                <span class="ux-locale-menu__name">@{{ locale.name }}</span>
+                <span class="ux-switch-menu__name">@{{ locale.name }}</span>
 
                 <span
-                    class="ux-locale-menu__check"
+                    class="ux-switch-menu__check"
                     aria-hidden="true"
                 >✓</span>
             </span>

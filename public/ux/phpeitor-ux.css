@@ -1730,11 +1730,11 @@ input:checked ~ .ux-co-option { border-color: var(--ux-ink) !important; box-shad
 .auth-chips a:hover, .auth-chips a:focus-visible { color: #FFF; outline: none; }
 
 /* =====================================================================
-   Language menu in the top bar (header/desktop/top.blade.php)
+   Language and currency menus in the top bar (header/desktop/top.blade.php)
    Before: square grey rows glued to the edges of a 20px-round panel.
    Now: hairline panel, rounded rows inset with padding, ✓ on the active one.
    ===================================================================== */
-.absolute.z-20:has(.ux-locale-menu) {
+.absolute.z-20:has(.ux-switch-menu) {
     margin-top: 6px;
     overflow: hidden;
     border: 1px solid var(--ux-line);
@@ -1742,16 +1742,16 @@ input:checked ~ .ux-co-option { border-color: var(--ux-ink) !important; box-shad
     box-shadow: 0 16px 36px -14px rgba(38, 37, 30, .28) !important;
 }
 
-.ux-locale-menu {
+.ux-switch-menu {
     display: grid;
     gap: 2px;
-    min-width: 168px;
+    min-width: 150px;
     max-height: 500px;
     padding: 6px;
     overflow: auto;
 }
 
-.ux-locale-menu__item {
+.ux-switch-menu__item {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1764,11 +1764,13 @@ input:checked ~ .ux-co-option { border-color: var(--ux-ink) !important; box-shad
     transition: background-color .15s ease, color .15s ease;
 }
 
-.ux-locale-menu__item img { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(38, 37, 30, .08); }
-.ux-locale-menu__name { flex: 1; }
-.ux-locale-menu__check { visibility: hidden; font-size: 13px; color: var(--ux-accent); }
+.ux-switch-menu__item img { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(38, 37, 30, .08); }
+.ux-switch-menu__name { flex: 1; }
+.ux-switch-menu__sym { flex: none; min-width: 28px; font: 500 12.5px var(--ux-mono); color: var(--ux-muted); }
+.ux-switch-menu__item.is-active .ux-switch-menu__sym { color: var(--ux-ink); }
+.ux-switch-menu__check { visibility: hidden; font-size: 13px; color: var(--ux-accent); }
 
-.ux-locale-menu__item:hover { color: var(--ux-ink); background: var(--ux-canvas); }
-.ux-locale-menu__item:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: -2px; }
-.ux-locale-menu__item.is-active { font-weight: 500; color: var(--ux-ink); background: var(--ux-line-soft); }
-.ux-locale-menu__item.is-active .ux-locale-menu__check { visibility: visible; }
+.ux-switch-menu__item:hover { color: var(--ux-ink); background: var(--ux-canvas); }
+.ux-switch-menu__item:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: -2px; }
+.ux-switch-menu__item.is-active { font-weight: 500; color: var(--ux-ink); background: var(--ux-line-soft); }
+.ux-switch-menu__item.is-active .ux-switch-menu__check { visibility: visible; }
