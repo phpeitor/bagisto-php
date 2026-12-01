@@ -427,9 +427,8 @@
                         class="ux-empty"
                         v-else
                     >
-                        <span class="ux-empty__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-                        </span>
+                        <!-- The calm elephant of the 403 page, waiting on its empty kart -->
+                        @include('shop::errors.kart', ['clip' => 'normal', 'tag' => trans('shop::app.ux.empty.cart-kart')])
 
                         <p class="ux-empty__kicker">@lang('shop::app.ux.empty.cart-kicker')</p>
 

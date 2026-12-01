@@ -289,37 +289,159 @@ header.sticky.ux-scrolled::before { opacity: 1; }
     6%, 16% { border-color: var(--ux-accent); color: var(--ux-accent-active); }
 }
 
-.ux-flow__pay { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.ux-flow__pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
-.ux-flow__pay b {
-    padding: 4px 10px;
+/* Payment brand tiles: they lift one after another while step 2 is lit
+   (node 2 lights at 2s of the 6s cycle), with a light sweep across each. */
+.ux-pay {
+    position: relative;
+    display: block;
+    width: 58px;
+    height: 37px;
+    overflow: hidden;
     border: 1px solid var(--ux-line);
-    border-radius: 999px;
-    font-family: var(--ux-mono);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: .04em;
-    color: var(--ux-ink);
-    background: var(--ux-canvas-soft);
+    border-radius: 8px;
+    background: #FFF;
+    box-shadow: 0 1px 2px rgba(38, 37, 30, .06);
+    animation: ux-pay-lift 6s cubic-bezier(.34, 1.56, .64, 1) infinite;
+    animation-delay: calc(2.25s + var(--i) * .16s);
+    transition: transform .25s var(--ux-ease), box-shadow .25s ease, border-color .2s ease;
 }
 
-.ux-flow__pay b.is-yape { border-color: #742284; color: #742284; background: #FBF5FC; }
+.ux-pay--yape { border-color: #742284; }
+.ux-pay svg { display: block; width: 100%; height: 100%; }
 
-.ux-flow__file { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-family: var(--ux-mono); font-size: 11.5px; color: var(--ux-muted); }
-.ux-flow__file em { font-style: normal; white-space: nowrap; }
-.ux-flow__bar { flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--ux-line-soft); }
+.ux-pay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .75) 50%, transparent 65%) -120% 0 / 250% 100% no-repeat;
+    animation: ux-pay-shine 6s ease-in-out infinite;
+    animation-delay: inherit;
+    pointer-events: none;
+}
 
-.ux-flow__bar span {
+@keyframes ux-pay-lift {
+    0%, 14%, 100% { transform: none; box-shadow: 0 1px 2px rgba(38, 37, 30, .06); }
+    5% { transform: translateY(-5px); box-shadow: 0 12px 20px -12px rgba(38, 37, 30, .45); }
+}
+
+@keyframes ux-pay-shine {
+    0% { background-position: -120% 0; }
+    12%, 100% { background-position: 220% 0; }
+}
+
+.ux-pay:hover { border-color: var(--ux-line-strong); transform: translateY(-3px); box-shadow: 0 12px 20px -12px rgba(38, 37, 30, .45); animation-play-state: paused; }
+
+/* Mastercard: the two circles part and meet again */
+.ux-pay--mc .mc-l, .ux-pay--mc .mc-r { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.ux-pay--mc .mc-m { transition: opacity .2s ease; }
+.ux-pay--mc:hover .mc-l { transform: translateX(-3px); }
+.ux-pay--mc:hover .mc-r { transform: translateX(3px); }
+.ux-pay--mc:hover .mc-m { opacity: 0; }
+
+.ux-flow__secure { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--ux-muted); }
+.ux-flow__secure svg { width: 13px; height: 13px; color: #15803D; }
+
+/* ---- Step 3: download demo (.ux-dl). Cycle 6s, starts at 4s (when node 3 lights):
+   3–27 % downloading (arrow drops, 0→100 %), 28–90 % done (green, check), then reset. */
+@property --ux-dl-p { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+.ux-dl {
+    --ux-dl-ok: #15803D;
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--ux-line-soft);
+    border-radius: 12px;
+    background: var(--ux-canvas-soft);
+    animation: ux-dl-box 6s ease-in-out 4s infinite;
+}
+
+.ux-dl__file { position: relative; flex: none; width: 34px; height: 41px; }
+.ux-dl__file svg { width: 100%; height: 100%; overflow: visible; }
+
+.ux-dl__sheet { fill: #FFF; stroke: var(--ux-ink); stroke-width: 2; }
+.ux-dl__fold { stroke: var(--ux-ink); stroke-width: 2; stroke-linejoin: round; }
+.ux-dl__tag { fill: var(--ux-ink); animation: ux-dl-tag 6s ease-in-out 4s infinite; }
+.ux-dl__tagtxt { font: 700 7px/1 var(--ux-mono); letter-spacing: .04em; fill: #FFF; }
+
+.ux-dl__arrow { stroke: var(--ux-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; animation: ux-dl-arrow 6s linear 4s infinite; }
+
+.ux-dl__check { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ux-dl-check 6s cubic-bezier(.34, 1.56, .64, 1) 4s infinite; }
+.ux-dl__check circle { fill: var(--ux-dl-ok); stroke: #FFF; stroke-width: 2; }
+.ux-dl__check path { stroke: #FFF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.ux-dl__body { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.ux-dl__row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--ux-mono); font-size: 11.5px; color: var(--ux-ink); }
+.ux-dl__row em { min-width: 0; overflow: hidden; font-style: normal; white-space: nowrap; text-overflow: ellipsis; }
+
+.ux-dl__pct { font-variant-numeric: tabular-nums; color: var(--ux-muted); animation: ux-dl-count 6s ease-in-out 4s infinite; }
+.ux-dl__pct::after { content: counter(ux-dl) "%"; counter-reset: ux-dl var(--ux-dl-p); }
+
+.ux-dl__bar { height: 4px; overflow: hidden; border-radius: 99px; background: var(--ux-line); }
+
+.ux-dl__bar span {
     display: block;
     height: 100%;
     border-radius: inherit;
     background: var(--ux-ink);
     transform: scaleX(0);
     transform-origin: left;
-    animation: ux-flow-download 6s ease-in-out 4s infinite;
+    animation: ux-dl-fill 6s ease-in-out 4s infinite;
 }
 
-@keyframes ux-flow-download { 0% { transform: scaleX(0); } 25%, 90% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.ux-dl__state { display: grid; font-size: 11.5px; line-height: 1.35; }
+.ux-dl__state span { grid-area: 1 / 1; min-width: 0; }
+.ux-dl__state .is-loading { color: var(--ux-muted); animation: ux-dl-loading 6s linear 4s infinite; }
+.ux-dl__state .is-done { font-weight: 500; color: var(--ux-dl-ok); opacity: 0; animation: ux-dl-done 6s ease-out 4s infinite; }
+
+@keyframes ux-dl-fill {
+    0%, 3% { transform: scaleX(0); background: var(--ux-ink); }
+    27% { transform: scaleX(1); background: var(--ux-ink); }
+    30%, 90% { transform: scaleX(1); background: var(--ux-dl-ok); }
+    100% { transform: scaleX(0); background: var(--ux-dl-ok); }
+}
+
+@keyframes ux-dl-count {
+    0%, 3% { --ux-dl-p: 0; }
+    27%, 92% { --ux-dl-p: 100; color: var(--ux-dl-ok); }
+    100% { --ux-dl-p: 0; }
+}
+
+/* Three drops of the arrow while downloading */
+@keyframes ux-dl-arrow {
+    0%, 3% { opacity: 0; transform: translateY(-6px); }
+    5% { opacity: 1; transform: translateY(0); }
+    10% { opacity: 0; transform: translateY(7px); }
+    11% { opacity: 0; transform: translateY(-6px); }
+    13% { opacity: 1; transform: translateY(0); }
+    18% { opacity: 0; transform: translateY(7px); }
+    19% { opacity: 0; transform: translateY(-6px); }
+    21% { opacity: 1; transform: translateY(0); }
+    26%, 100% { opacity: 0; transform: translateY(7px); }
+}
+
+@keyframes ux-dl-check {
+    0%, 27% { opacity: 0; transform: scale(.3); }
+    31% { opacity: 1; transform: scale(1); }
+    88% { opacity: 1; transform: scale(1); }
+    93%, 100% { opacity: 0; transform: scale(.3); }
+}
+
+@keyframes ux-dl-tag { 0%, 27%, 92%, 100% { fill: var(--ux-ink); } 30%, 88% { fill: var(--ux-dl-ok); } }
+
+@keyframes ux-dl-box {
+    0%, 27%, 92%, 100% { border-color: var(--ux-line-soft); background: var(--ux-canvas-soft); }
+    30%, 88% { border-color: #BBF7D0; background: #F0FDF4; }
+}
+
+@keyframes ux-dl-loading { 0%, 27% { opacity: 1; } 29%, 90% { opacity: 0; } 94%, 100% { opacity: 1; } }
+@keyframes ux-dl-done { 0%, 28% { opacity: 0; transform: translateY(4px); } 31%, 88% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
 
 /* Link between steps: hairline + orange signal */
 .ux-flow__link {
@@ -390,22 +512,30 @@ header.sticky.ux-scrolled::before { opacity: 1; }
 .inline-col-image-wrapper .ux-ai-net { width: 632px; max-width: 100%; }
 .ux-ai-net svg { display: block; width: 100%; height: 100%; }
 
-.ux-ai-net .edge { stroke: var(--ux-line-strong); stroke-width: 1; opacity: .7; }
-.ux-ai-net .edge.is-hot { stroke: var(--ux-accent); opacity: 1; transition: stroke .3s ease; }
-.ux-ai-net .node { fill: var(--ux-card); stroke: var(--ux-ink); stroke-width: 1.5; transition: fill .35s ease, stroke .35s ease; }
-.ux-ai-net .node.is-hot { fill: var(--ux-accent); stroke: var(--ux-accent); }
+/* Brain: silhouette, folds, neurons and short synapses (lit only when a signal passes) */
+.ux-ai-net .brain-g { transform-box: fill-box; transform-origin: center; animation: ux-ai-breathe 5s ease-in-out infinite; }
+.ux-ai-net .brain { fill: var(--ux-card); stroke: var(--ux-ink); stroke-width: 1.6; transition: stroke .35s ease, filter .35s ease; }
+.ux-ai-net .brain.is-hot { stroke: var(--ux-accent); filter: drop-shadow(0 0 10px rgba(245, 78, 0, .35)); }
+.ux-ai-net .fold, .ux-ai-net .stem { fill: none; stroke: var(--ux-line-strong); stroke-width: 1.3; stroke-linecap: round; }
+.ux-ai-net .stem { stroke: var(--ux-ink); stroke-width: 1.6; }
+
+.ux-ai-net .syn { stroke: var(--ux-line-strong); stroke-width: 1; opacity: .45; transition: stroke .3s ease, opacity .3s ease; }
+.ux-ai-net .syn.is-hot { stroke: var(--ux-accent); stroke-width: 1.6; opacity: 1; }
+
+.ux-ai-net .neuron { fill: var(--ux-ink); transform-box: fill-box; transform-origin: center; transition: fill .3s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.ux-ai-net .neuron.is-hot { fill: var(--ux-accent); transform: scale(1.8); }
+
+.ux-ai-net .wire { fill: none; stroke: var(--ux-line-strong); stroke-width: 1.3; transition: stroke .3s ease; }
+.ux-ai-net .wire.is-hot { stroke: var(--ux-accent); }
 .ux-ai-net .pulse { fill: var(--ux-accent); }
 
 .ux-ai-net .chip rect { fill: var(--ux-card); stroke: var(--ux-line); }
 .ux-ai-net .chip text { font: 500 13px var(--ux-mono); letter-spacing: .02em; fill: var(--ux-ink); }
-.ux-ai-net .chip.out rect { fill: var(--ux-ink); stroke: none; }
+.ux-ai-net .chip.out rect { fill: var(--ux-ink); stroke: none; transition: fill .3s ease; }
+.ux-ai-net .chip.out.is-hot rect { fill: var(--ux-accent); }
 .ux-ai-net .chip.out text { font-family: var(--ux-sans); font-size: 14px; fill: #FFF; }
 
-.ux-ai-net .core { fill: var(--ux-ink); }
-.ux-ai-net .ring { fill: none; stroke: var(--ux-accent); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ux-ai-ring 2.4s ease-out infinite; }
-.ux-ai-net .ring + .ring { animation-delay: 1.2s; }
-
-@keyframes ux-ai-ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
+@keyframes ux-ai-breathe { 50% { transform: scale(1.012); } }
 
 .ux-ai-net .status { font: 500 11.5px var(--ux-mono); letter-spacing: .08em; text-transform: uppercase; fill: var(--ux-muted); }
 .ux-ai-net .status tspan.pct { fill: var(--ux-accent); }
@@ -717,8 +847,12 @@ footer form button {
     .ux-reveal { opacity: 1; transform: none; transition: none; }
     .ux-card, .ux-card:hover { transition: none; transform: none; }
     .ux-toast__bar { animation: none; }
-    .ux-flow__node, .ux-flow__cats a, .ux-flow__bar span, .ux-ai-net .ring { animation: none; }
-    .ux-flow__bar span { transform: scaleX(1); }
+    .ux-flow__node, .ux-flow__cats a, .ux-ai-net .brain-g, .ux-pay, .ux-pay::after,
+    .ux-dl, .ux-dl *, .ux-dl__pct { animation: none !important; }
+    .ux-dl__bar span { transform: scaleX(1); background: var(--ux-dl-ok); }
+    .ux-dl__pct { --ux-dl-p: 100; }
+    .ux-dl__check, .ux-dl__state .is-done { opacity: 1; }
+    .ux-dl__state .is-loading { opacity: 0; }
     .ux-flow__link span, .ux-ai-net .pulse { display: none; }
 }
 
@@ -1774,3 +1908,571 @@ input:checked ~ .ux-co-option { border-color: var(--ux-ink) !important; box-shad
 .ux-switch-menu__item:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: -2px; }
 .ux-switch-menu__item.is-active { font-weight: 500; color: var(--ux-ink); background: var(--ux-line-soft); }
 .ux-switch-menu__item.is-active .ux-switch-menu__check { visibility: visible; }
+
+/* =====================================================================
+ * 8. Pixel keyboard over the "Software meets hardware" image (phpeitor-ux.js §8).
+ *    Boxes are % of the 1400×2183 source: grid x 66→1325, y 1605→2023.
+ * ===================================================================== */
+.ux-kb-card { position: relative; }
+
+.ux-kb { position: absolute; inset: 0; container-type: inline-size; pointer-events: none; }
+
+.ux-kb__term {
+    position: absolute;
+    left: 4.7%;
+    top: 67.2%;
+    right: 4.7%;
+    display: flex;
+    align-items: center;
+    gap: .9cqw;
+    font: 500 3.1cqw/1 var(--ux-mono);
+    letter-spacing: .02em;
+    white-space: nowrap;
+    color: #E4E2D6;
+}
+
+.ux-kb__prompt { color: #A78BFA; }
+
+.ux-kb__caret { width: 1.7cqw; height: 3.3cqw; background: #F54E00; animation: ux-kb-caret 1s steps(1) infinite; }
+
+@keyframes ux-kb-caret { 50% { opacity: 0; } }
+
+.ux-kb__grid {
+    position: absolute;
+    left: 4.714%;
+    top: 73.52%;
+    width: 89.93%;
+    height: 19.15%;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    pointer-events: auto;
+}
+
+.ux-kb__key { position: relative; cursor: pointer; }
+
+/* Pressed: the cream key turns dark and the glyph light (difference), and it sinks */
+.ux-kb__key::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #FFF;
+    mix-blend-mode: difference;
+    opacity: 0;
+    transform: scale(.82);
+}
+
+.ux-kb__key::after {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border: max(1px, .3cqw) solid #F54E00;
+    opacity: 0;
+}
+
+.ux-kb__key.is-down::before { animation: ux-kb-down .42s steps(4, end) both; }
+.ux-kb__key.is-down::after { animation: ux-kb-ring .42s steps(5, end) both; }
+
+@keyframes ux-kb-down {
+    0% { opacity: 1; transform: scale(.82) translateY(4%); }
+    35% { opacity: 1; transform: scale(.9) translateY(4%); }
+    100% { opacity: 0; transform: scale(.98); }
+}
+
+@keyframes ux-kb-ring { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.18); } }
+
+.ux-kb__px { position: absolute; z-index: 2; pointer-events: none; image-rendering: pixelated; }
+
+@media (hover: hover) {
+    .ux-kb__key:hover::after { opacity: .9; animation: none; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ux-kb__caret { animation: none; }
+    .ux-kb__key.is-down::before, .ux-kb__key.is-down::after { animation: none; }
+}
+
+/* =====================================================================
+ * 9. "Software meets hardware" photo (phpeitor-ux.js §9): CRT screens,
+ *    key flashes, flying pixels and VHS glitch slices on the title bars.
+ * ===================================================================== */
+.ux-hw { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; container-type: inline-size; pointer-events: none; }
+
+.ux-hw__scr {
+    position: absolute;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 55% 45%, rgba(110, 255, 170, .30), rgba(20, 90, 50, .22) 70%);
+    mix-blend-mode: screen;
+    animation: ux-hw-flicker 3.2s steps(1) infinite;
+}
+
+/* Scanlines + a bar rolling down, like an old CRT */
+.ux-hw__scr::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 1px, transparent 1px 3px);
+}
+
+.ux-hw__scr::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 30%;
+    background: linear-gradient(transparent, rgba(160, 255, 200, .22), transparent);
+    animation: ux-hw-roll 2.6s linear infinite;
+}
+
+.ux-hw__scr.is-flash { background: rgba(190, 255, 215, .75); }
+
+@keyframes ux-hw-roll { from { top: -30%; } to { top: 100%; } }
+@keyframes ux-hw-flicker { 0%, 100% { opacity: 1; } 47% { opacity: .82; } 48% { opacity: 1; } 83% { opacity: .9; } }
+
+.ux-hw__code {
+    position: absolute;
+    left: 15%;
+    right: 3%;
+    top: 6%;
+    display: grid;
+    gap: .25cqw;
+    font: 600 1.3cqw/1.25 var(--ux-mono);
+    color: #7CFFB2;
+    text-shadow: 0 0 .7cqw rgba(124, 255, 178, .85);
+    transition: opacity .15s steps(2);
+}
+
+.ux-hw__code.is-off { opacity: 0; }
+
+/* Each line types itself, one character per step */
+.ux-hw__line {
+    display: block;
+    width: calc(var(--n) * 1ch);
+    max-width: 100%;
+    overflow: hidden;
+    white-space: pre;
+    animation: ux-hw-type calc(var(--n) * 45ms) steps(var(--n), end) both;
+}
+
+.ux-hw__line .k { font-weight: 700; color: #F9A8D4; text-shadow: 0 0 .7cqw rgba(249, 168, 212, .8); }
+.ux-hw__line .v { font-weight: 600; color: #A7F3D0; }
+.ux-hw__line .s { font-weight: 600; color: #FDE68A; text-shadow: 0 0 .7cqw rgba(253, 230, 138, .8); }
+.ux-hw__line .c { font-style: normal; opacity: .7; }
+
+@keyframes ux-hw-type { from { width: 0; } }
+
+.ux-hw__cursor { display: block; width: .8cqw; height: 1.3cqw; background: #7CFFB2; box-shadow: 0 0 .8cqw #7CFFB2; animation: ux-kb-caret .9s steps(1) infinite; }
+
+/* Wordmark after "compiling" */
+.ux-hw__brand {
+    position: absolute;
+    left: 13%;
+    right: 0;
+    top: 22%;
+    font: 800 2.75cqw/1.05 var(--ux-mono);
+    letter-spacing: -.02em;
+    color: #CFFFE2;
+    text-shadow: 0 0 1cqw rgba(124, 255, 178, .95), 0 0 2.4cqw rgba(124, 255, 178, .6);
+    opacity: 0;
+    transform: scale(1.25);
+    transition: opacity .25s steps(3), transform .35s steps(4);
+}
+
+.ux-hw__brand b { color: #F54E00; text-shadow: 0 0 1cqw rgba(245, 78, 0, .9); }
+.ux-hw__brand.is-on { opacity: 1; transform: none; animation: ux-hw-brand .9s steps(1) 2; }
+
+@keyframes ux-hw-brand { 0%, 100% { opacity: 1; } 12% { opacity: .55; } 14% { opacity: 1; } 60% { transform: translateX(.3cqw); } 62% { transform: none; } }
+
+.ux-hw__eq { position: absolute; left: 30%; right: 12%; bottom: 14%; height: 42%; display: flex; align-items: flex-end; gap: 8%; }
+
+.ux-hw__eq span {
+    flex: 1;
+    height: 100%;
+    background: #7CFFB2;
+    box-shadow: 0 0 .8cqw rgba(124, 255, 178, .8);
+    transform: scaleY(.2);
+    transform-origin: bottom;
+    transition: transform .22s steps(3, end);
+}
+
+.ux-hw__key {
+    position: absolute;
+    border-radius: 3px;
+    background: rgba(245, 78, 0, .9);
+    box-shadow: 0 0 1.4cqw rgba(245, 78, 0, .9);
+    mix-blend-mode: multiply;
+    opacity: 0;
+}
+
+.ux-hw__px { position: absolute; z-index: 3; }
+
+.ux-hw__slice { position: absolute; left: 0; right: 0; z-index: 2; background-repeat: no-repeat; }
+.ux-hw__slice.is-r { mix-blend-mode: screen; filter: sepia(1) saturate(8) hue-rotate(-45deg); opacity: .85; }
+.ux-hw__slice.is-c { mix-blend-mode: screen; filter: sepia(1) saturate(8) hue-rotate(130deg); opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ux-hw__scr, .ux-hw__scr::after, .ux-hw__line, .ux-hw__cursor, .ux-hw__brand { animation: none; }
+}
+
+/* =====================================================================
+ * 10. "El poder de lo visual" (phpeitor-ux.js §10). Overlays follow the
+ *     card's own hover zoom (scale 1.05) so they stay aligned.
+ * ===================================================================== */
+
+/* GIF cards are shorter than the photos: fill the card instead of a grey strip */
+.top-collection-card { background: #000 !important; }
+.top-collection-card img { height: 100%; object-fit: cover; }
+
+.ux-vis-card { position: relative; }
+
+.ux-vis {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    container-type: inline-size;
+    pointer-events: none;
+    transition: transform 300ms ease;
+}
+
+.top-collection-card:hover .ux-vis { transform: scale(1.05); }
+
+.ux-vis:not(.is-on) * { animation-play-state: paused !important; }
+
+/* Data center */
+.ux-vis__led {
+    position: absolute;
+    width: .9cqw;
+    height: .5cqw;
+    border-radius: 1px;
+    background: #9CC9FF;
+    box-shadow: 0 0 1cqw 0.2cqw rgba(120, 180, 255, .9);
+    animation: ux-vis-led 2s steps(1) infinite;
+}
+
+@keyframes ux-vis-led { 0%, 100% { opacity: .15; } 30% { opacity: 1; } 55% { opacity: .35; } 70% { opacity: .95; } }
+
+.ux-vis__scr { position: absolute; overflow: hidden; mix-blend-mode: screen; opacity: .55; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+
+.ux-vis__rain { position: absolute; inset: 0; overflow: hidden; }
+.ux-vis__rain-in { display: grid; gap: .7cqw; animation: ux-vis-rain 7s linear infinite; }
+.ux-vis__rain-in span { display: block; height: .55cqw; border-radius: 2px; box-shadow: 0 0 .6cqw currentColor; opacity: .9; }
+
+@keyframes ux-vis-rain { to { transform: translateY(-50%); } }
+
+.ux-vis__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.ux-vis__trail { fill: none; stroke: rgba(140, 190, 255, .35); stroke-width: 4; stroke-dasharray: 6 16; }
+
+.ux-vis__head {
+    fill: none;
+    stroke: #E6F0FF;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: 12 200;
+    stroke-dashoffset: 12;
+    filter: drop-shadow(0 0 4px #6EA8FF) drop-shadow(0 0 10px #3B82F6);
+    animation: ux-vis-packet 2.7s cubic-bezier(.55, .1, .35, 1) infinite;
+}
+
+@keyframes ux-vis-packet { from { stroke-dashoffset: 12; } to { stroke-dashoffset: -100; } }
+
+.ux-vis__node { position: absolute; width: 0; height: 0; }
+
+.ux-vis__node::before {
+    content: "";
+    position: absolute;
+    left: -1.2cqw;
+    top: -1.2cqw;
+    width: 2.4cqw;
+    height: 2.4cqw;
+    border: 1.5px solid #9CC9FF;
+    border-radius: 50%;
+    opacity: 0;
+    animation: ux-vis-ping 2.7s ease-out infinite;
+    animation-delay: inherit;
+}
+
+@keyframes ux-vis-ping { 0% { opacity: .9; transform: scale(.4); } 35%, 100% { opacity: 0; transform: scale(2.2); } }
+
+.ux-vis__shine {
+    position: absolute;
+    mix-blend-mode: overlay;
+    background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, .95) 50%, transparent 60%) -100% 0 / 220% 100% no-repeat;
+    animation: ux-vis-shine 5.4s ease-in-out 1s infinite;
+}
+
+@keyframes ux-vis-shine { 0% { background-position: 130% 0; } 30%, 100% { background-position: -130% 0; } }
+
+/* Eye */
+.ux-vis__face {
+    position: absolute;
+    mix-blend-mode: screen;
+    opacity: .5;
+    -webkit-mask-image: radial-gradient(ellipse at 55% 50%, #000 35%, transparent 72%);
+    mask-image: radial-gradient(ellipse at 55% 50%, #000 35%, transparent 72%);
+}
+
+.ux-vis__face .ux-vis__rain-in { gap: 1.1cqw; animation-duration: 9s; }
+.ux-vis__face .ux-vis__rain-in span { height: .7cqw; filter: blur(.25cqw); }
+
+.ux-vis__hud { position: absolute; display: grid; place-items: center; }
+.ux-vis__hud svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ux-vis__hud circle { fill: none; stroke: #A5C4FF; stroke-width: .8; transform-origin: 50% 50%; }
+.ux-vis__hud .a { stroke-dasharray: 18 10 4 10; animation: ux-vis-spin 6s linear infinite; }
+.ux-vis__hud .b { stroke-dasharray: 2 6; opacity: .7; animation: ux-vis-spin 4s linear infinite reverse; }
+.ux-vis__hud .x { stroke: #A5C4FF; stroke-width: .8; }
+.ux-vis__hud.is-lock circle, .ux-vis__hud.is-lock .x { stroke: #6EE7B7; }
+.ux-vis__hud.is-lock .a { stroke-dasharray: none; animation: ux-vis-lock .5s steps(2) 2; }
+
+.ux-vis__hud em {
+    position: absolute;
+    left: 100%;
+    top: 6%;
+    padding: .3cqw .8cqw;
+    border: 1px solid rgba(165, 196, 255, .6);
+    font: 600 1.7cqw/1.2 var(--ux-mono);
+    font-style: normal;
+    letter-spacing: .06em;
+    white-space: nowrap;
+    color: #DCE6FF;
+    background: rgba(10, 16, 40, .55);
+}
+
+.ux-vis__hud.is-lock em { border-color: #6EE7B7; color: #A7F3D0; }
+
+@keyframes ux-vis-spin { to { transform: rotate(360deg); } }
+@keyframes ux-vis-lock { 50% { opacity: .2; } }
+
+.ux-vis__term { position: absolute; display: grid; align-content: start; gap: 1cqw; font: 500 2.25cqw/1.35 var(--ux-mono); color: #C7D2FE; }
+
+.ux-vis__tline {
+    display: block;
+    width: calc(var(--n) * 1ch);
+    max-width: 100%;
+    overflow: hidden;
+    white-space: pre;
+    animation: ux-hw-type calc(var(--n) * 38ms) steps(var(--n), end) both;
+}
+
+.ux-vis__tline.is-ok { color: #6EE7B7; }
+.ux-vis__tline.is-static { width: auto; animation: none; }
+
+.ux-vis__term::after { content: ""; display: block; width: 1.1cqw; height: 2cqw; background: #818CF8; animation: ux-kb-caret 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ux-vis *, .ux-vis *::before { animation: none !important; }
+    .ux-vis__head { display: none; }
+}
+
+/* ---- 10b. The two GIF cards: overlay box with the GIF aspect, centred like object-fit: cover */
+.ux-vis__fit { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1400 / 788; transform: translateX(-50%); container-type: inline-size; }
+
+/* Typography GIF → Figma-like canvas */
+.ux-fig__ruler { position: absolute; background: rgba(255, 255, 255, .04); }
+.ux-fig__ruler.is-x { left: 0; right: 0; top: 0; height: 2.6cqw; background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .28) 0 1px, transparent 1px 2.5cqw); background-size: 100% 35%; background-repeat: no-repeat; background-position: bottom; }
+.ux-fig__ruler.is-y { top: 0; bottom: 0; left: 0; width: 2.6cqw; background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, .28) 0 1px, transparent 1px 2.5cqw); background-size: 35% 100%; background-repeat: no-repeat; background-position: right; }
+.ux-fig__ruler i { position: absolute; background: #7C3AED; transition: left .9s cubic-bezier(.65, 0, .3, 1), top .9s cubic-bezier(.65, 0, .3, 1); }
+.ux-fig__ruler.is-x i { top: 0; bottom: 0; width: 2px; }
+.ux-fig__ruler.is-y i { left: 0; right: 0; height: 2px; }
+
+.ux-fig__sel { position: absolute; border: 1.5px solid #0D99FF; opacity: 0; transform: scale(1.04); transition: opacity .2s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.ux-fig__sel.is-on { opacity: 1; transform: none; }
+.ux-fig__sel i { position: absolute; width: 1.2cqw; height: 1.2cqw; border: 1.5px solid #0D99FF; background: #fff; }
+.ux-fig__sel i:nth-child(1) { left: -.6cqw; top: -.6cqw; }
+.ux-fig__sel i:nth-child(2) { right: -.6cqw; top: -.6cqw; }
+.ux-fig__sel i:nth-child(3) { left: -.6cqw; bottom: -.6cqw; }
+.ux-fig__sel i:nth-child(4) { right: -.6cqw; bottom: -.6cqw; }
+
+.ux-fig__sel em {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 1cqw);
+    transform: translateX(-50%);
+    padding: .3cqw .9cqw;
+    border-radius: .5cqw;
+    font: 600 1.55cqw/1.3 var(--ux-mono);
+    font-style: normal;
+    white-space: nowrap;
+    color: #fff;
+    background: #0D99FF;
+}
+
+.ux-fig__cursor { position: absolute; z-index: 3; display: flex; align-items: flex-start; gap: .2cqw; transform-origin: 0 0; }
+.ux-fig__cursor svg { width: 2.2cqw; height: 2.2cqw; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
+.ux-fig__cursor b { margin-top: 1.7cqw; padding: .25cqw .8cqw; border-radius: .4cqw; font: 600 1.45cqw/1.3 var(--ux-sans); color: #fff; white-space: nowrap; }
+.ux-fig__cursor.is-click svg { animation: ux-fig-click .3s ease; }
+
+@keyframes ux-fig-click { 50% { transform: scale(.75); } }
+
+.ux-fig__drop { position: absolute; display: flex; align-items: center; gap: .8cqw; padding: .6cqw 1cqw .6cqw .6cqw; border-radius: 1cqw; background: #1E1E1E; box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .45); opacity: 0; transform: translate(2cqw, 2.4cqw) scale(.6); transform-origin: 0 0; transition: opacity .2s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.ux-fig__drop.is-on { opacity: 1; transform: translate(2cqw, 2.4cqw); }
+.ux-fig__drop i { width: 3cqw; height: 3cqw; border: 2px solid #fff; border-radius: 50%; background: #FF6400; }
+.ux-fig__drop b { font: 600 1.7cqw/1 var(--ux-mono); color: #fff; }
+
+/* Social GIF → viral post */
+.ux-soc__hearts { position: absolute; }
+.ux-soc__heart { position: absolute; bottom: 0; width: 3.2cqw; height: 3.2cqw; filter: drop-shadow(0 0 1cqw rgba(255, 106, 43, .7)); }
+.ux-soc__heart svg { width: 100%; height: 100%; fill: currentColor; }
+
+.ux-soc__feed { position: absolute; display: flex; flex-direction: column; gap: .9cqw; }
+
+.ux-soc__note {
+    display: flex;
+    align-items: center;
+    gap: .9cqw;
+    width: max-content;
+    padding: .7cqw 1.3cqw .7cqw .7cqw;
+    border: 1px solid rgba(255, 140, 80, .35);
+    border-radius: 99px;
+    font: 500 1.8cqw/1.2 var(--ux-sans);
+    color: #FFE9DC;
+    background: rgba(30, 14, 6, .78);
+    backdrop-filter: blur(4px);
+    animation: ux-soc-in .45s cubic-bezier(.34, 1.56, .64, 1) both;
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.ux-soc__note i { display: grid; place-items: center; width: 3cqw; height: 3cqw; border-radius: 50%; font-style: normal; font-size: 1.6cqw; color: #fff; background: #FF6A2B; }
+.ux-soc__note.is-out { opacity: 0; transform: translateY(1cqw); }
+
+@keyframes ux-soc-in { from { opacity: 0; transform: translateX(4cqw) scale(.9); } }
+
+.ux-soc__stats { position: absolute; display: grid; grid-template-columns: auto auto; align-content: start; align-items: baseline; gap: .4cqw 1.2cqw; }
+.ux-soc__stats span { grid-column: 1 / -1; font: 600 1.4cqw/1 var(--ux-mono); letter-spacing: .3em; text-transform: uppercase; color: #FF6A2B; }
+.ux-soc__stats strong { font: 600 5cqw/1 var(--ux-sans); letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.ux-soc__stats strong.is-bump { animation: ux-soc-bump .35s ease; }
+.ux-soc__stats em { font: 600 1.7cqw/1 var(--ux-mono); font-style: normal; color: #4ADE80; }
+.ux-soc__stats svg { grid-column: 1 / -1; width: 100%; height: 3.2cqw; overflow: visible; }
+.ux-soc__stats path { fill: none; stroke: #FF6A2B; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 140; stroke-dashoffset: 140; animation: ux-soc-line 3s ease-in-out infinite; }
+
+@keyframes ux-soc-bump { 40% { transform: translateY(-.6cqw); color: #FFB48A; } }
+@keyframes ux-soc-line { 0% { stroke-dashoffset: 140; } 60%, 100% { stroke-dashoffset: 0; } }
+
+/* =====================================================================
+ * 11. Helmet AI (phpeitor-ux.js §11) in "Transformando vidas con tecnología"
+ * ===================================================================== */
+.ux-ai-host { position: relative; }
+
+.ux-ai { position: absolute; overflow: hidden; border-radius: 20px; container-type: inline-size; pointer-events: none; }
+.ux-ai:not(.is-on) * { animation-play-state: paused !important; }
+
+/* Scan beam, clipped to the visor shape */
+.ux-ai__visor { position: absolute; overflow: hidden; clip-path: ellipse(46% 58% at 50% 38%); }
+
+.ux-ai__scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12%;
+    background: linear-gradient(transparent, rgba(167, 139, 250, .22) 45%, rgba(221, 214, 254, .55) 50%, rgba(167, 139, 250, .22) 55%, transparent);
+    mix-blend-mode: screen;
+    animation: ux-ai-scan 4.2s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+@keyframes ux-ai-scan { 0% { top: -14%; opacity: 0; } 8% { opacity: 1; } 55% { top: 100%; opacity: 1; } 56%, 100% { top: 100%; opacity: 0; } }
+
+/* Eyes: two LED matrices (9 × 6) that morph between expressions and look at the pointer */
+.ux-ai__eyes { --lx: 0; --ly: 0; position: absolute; display: flex; align-items: center; justify-content: space-between; transform: translate(calc(var(--lx) * 2.2cqw), calc(var(--ly) * 1.4cqw)); transition: transform .3s cubic-bezier(.2, .8, .3, 1); }
+
+.ux-ai__eye { width: 42%; height: auto; overflow: visible; filter: drop-shadow(0 0 .35cqw #C4B5FD) drop-shadow(0 0 1.3cqw #8B5CF6); }
+.ux-ai__eye rect { fill: #8B5CF6; opacity: .1; transform-box: fill-box; transform-origin: center; transform: scale(.7); transition: opacity .16s ease, transform .22s cubic-bezier(.34, 1.56, .64, 1), fill .16s ease; }
+.ux-ai__eye rect.on { fill: #F5F3FF; opacity: 1; transform: scale(1); }
+
+/* Voice wave in the lower visor */
+.ux-ai__wave { position: absolute; display: flex; align-items: center; justify-content: center; gap: 4%; opacity: .25; transition: opacity .3s ease; }
+.ux-ai.is-talking .ux-ai__wave { opacity: 1; }
+
+.ux-ai__wave span {
+    width: 6%;
+    height: 100%;
+    border-radius: 99px;
+    background: #C4B5FD;
+    box-shadow: 0 0 1cqw #8B5CF6;
+    transform: scaleY(.15);
+    transition: transform .09s linear;
+}
+
+/* Chat bubble: neon border that turns, HUD header, decoding gradient text */
+@property --ux-ai-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+.ux-ai__bubble {
+    position: absolute;
+    display: grid;
+    gap: .9cqw;
+    width: max-content;
+    min-width: 21%;
+    max-width: 25.5%;
+    padding: 1.4cqw 1.8cqw 1.6cqw;
+    border: 1.5px solid transparent;
+    border-radius: 1.6cqw 1.6cqw 1.6cqw .3cqw;
+    background:
+        linear-gradient(rgba(18, 9, 38, .92), rgba(18, 9, 38, .92)) padding-box,
+        conic-gradient(from var(--ux-ai-a), #8B5CF6, #22D3EE, #F472B6, #8B5CF6) border-box;
+    box-shadow: 0 0 3.5cqw rgba(139, 92, 246, .45), inset 0 0 2cqw rgba(139, 92, 246, .15);
+    opacity: 0;
+    transform: translateX(-2cqw) scale(.9);
+    transform-origin: 0 100%;
+    transition: opacity .3s ease, transform .4s cubic-bezier(.34, 1.56, .64, 1);
+    animation: ux-ai-border 3s linear infinite;
+}
+
+.ux-ai__bubble.is-on { opacity: 1; transform: none; }
+
+@keyframes ux-ai-border { to { --ux-ai-a: 360deg; } }
+
+.ux-ai__head { display: flex; align-items: center; gap: .7cqw; font: 700 1.2cqw/1 var(--ux-mono); letter-spacing: .18em; white-space: nowrap; color: #C4B5FD; }
+.ux-ai__head i { width: .9cqw; height: .9cqw; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 .9cqw #4ADE80; animation: ux-ai-live 1.6s ease-in-out infinite; }
+.ux-ai__head em { font-style: normal; font-weight: 500; letter-spacing: .12em; color: #7C6BAF; }
+
+@keyframes ux-ai-live { 50% { opacity: .35; } }
+
+.ux-ai__row { display: flex; align-items: flex-end; }
+
+.ux-ai__text {
+    font: 700 2.05cqw/1.3 var(--ux-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #F5F3FF 0%, #C4B5FD 45%, #67E8F9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 .6cqw rgba(167, 139, 250, .55));
+}
+
+.ux-ai__caret { display: inline-block; flex: none; width: 1cqw; height: 2.2cqw; margin: 0 0 .2cqw .5cqw; background: #67E8F9; box-shadow: 0 0 1cqw #22D3EE; animation: ux-kb-caret .9s steps(1) infinite; }
+
+@media (max-width: 768px) {
+    .ux-ai__bubble { max-width: 30%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ux-ai__scan, .ux-ai__caret { animation: none; display: none; }
+    .ux-ai__eye rect, .ux-ai__eyes, .ux-ai__bubble { transition: none; animation: none; }
+}
+
+/* ---- "¿Cómo comprar?" responsive: each step card adapts to its own width
+   (between 769 and ~1100 px the three cards stay in a row but get narrow). */
+.ux-flow__node { container-type: inline-size; min-width: 0; }
+
+.ux-pay { flex: 0 1 58px; min-width: 44px; width: auto; height: auto; aspect-ratio: 58 / 37; }
+
+@container (max-width: 230px) {
+    .ux-flow__cats { grid-template-columns: 1fr; }
+    .ux-flow__cats a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* logos 2 × 2 */
+    .ux-flow__pay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 150px; }
+    .ux-pay { width: 100%; min-width: 0; }
+
+    /* download: icon on top, bar full width */
+    .ux-dl { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px; }
+    .ux-dl__body { width: 100%; }
+    .ux-dl__state { font-size: 11px; }
+}
+
+@media (min-width: 769px) and (max-width: 1023px) {
+    .ux-flow__node { padding: 18px; }
+    .ux-flow__node strong { font-size: 18px; }
+    .ux-flow__link { flex-basis: 22px; }
+}

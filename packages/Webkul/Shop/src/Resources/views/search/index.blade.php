@@ -114,22 +114,7 @@
 
                                 <!-- Empty Products Container -->
                                 <template v-else>
-                                    <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                                        <img
-                                            class="max-sm:h-[100px] max-sm:w-[100px]"
-                                            src="{{ bagisto_asset('images/thank-you.png') }}"
-                                            alt="Empty result"
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-
-                                        <p
-                                            class="text-xl max-sm:text-sm"
-                                            role="heading"
-                                        >
-                                            @lang('shop::app.categories.view.empty')
-                                        </p>
-                                    </div>
+                                    @include('shop::search.partials.empty')
                                 </template>
                             </template>
                         </div>
@@ -157,22 +142,7 @@
 
                                 <!-- Empty Products Container -->
                                 <template v-else>
-                                    <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                                        <img
-                                            class="max-sm:h-[100px] max-sm:w-[100px]"
-                                            src="{{ bagisto_asset('images/thank-you.png') }}"
-                                            alt="Empty result"
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-
-                                        <p
-                                            class="text-xl max-sm:text-sm"
-                                            role="heading"
-                                        >
-                                            @lang('shop::app.categories.view.empty')
-                                        </p>
-                                    </div>
+                                    @include('shop::search.partials.empty')
                                 </template>
                             </template>
                         </div>
