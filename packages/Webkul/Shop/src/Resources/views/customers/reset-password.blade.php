@@ -103,7 +103,7 @@
                                 type="password"
                                 id="password"
                                 name="password"
-                                rules="required|min:6"
+                                rules="required|strong_password"
                                 value=""
                                 :label="trans('shop::app.customers.reset-password.password')"
                                 :placeholder="trans('shop::app.customers.reset-password.password')"
@@ -120,6 +120,8 @@
                         </div>
 
                         @include('shop::customers.partials.caps-hint', ['target' => 'password'])
+
+                        @include('shop::customers.partials.password-rule')
 
                         <!-- Strength meter (driven by components/auth/shell) -->
                         <div

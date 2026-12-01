@@ -217,11 +217,14 @@
                     type="password"
                     name="new_password"
                     value=""
+                    rules="strong_password"
                     :label="trans('shop::app.customers.account.profile.edit.new-password')"
                     :placeholder="trans('shop::app.customers.account.profile.edit.new-password')"
                 />
 
                 <x-shop::form.control-group.error control-name="new_password" />
+
+                @include('shop::customers.partials.password-rule')
             </x-shop::form.control-group>
 
             {!! view_render_event('bagisto.shop.customers.account.profile.edit_form_controls.new_password.after') !!}

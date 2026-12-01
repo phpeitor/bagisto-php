@@ -24,7 +24,7 @@
                 >
                     <!-- Email -->
                     <x-admin::form.control-group>
-                        <x-admin::form.control-group.label class="required">
+                        <x-admin::form.control-group.label class="required" for="email">
                             @lang('admin::app.users.sessions.email')
                         </x-admin::form.control-group.label>
 
@@ -44,7 +44,7 @@
 
                     <!-- Password -->
                     <x-admin::form.control-group>
-                        <x-admin::form.control-group.label class="required">
+                        <x-admin::form.control-group.label class="required" for="password">
                             @lang('admin::app.users.sessions.password')
                         </x-admin::form.control-group.label>
 

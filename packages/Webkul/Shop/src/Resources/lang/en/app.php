@@ -127,6 +127,8 @@ return [
             'show-password' => 'Show password',
             'hide-password' => 'Hide password',
             'caps-lock'     => 'Caps Lock is on',
+            'too-many'      => 'Too many attempts. Try again in :minutes min.',
+            'password-rule' => 'Use 8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
             'strength-hint' => 'Use 8 or more characters, with uppercase, numbers and symbols.',
             'strength'      => ['', 'Very weak', 'Weak', 'Good', 'Strong'],
             'match-ok'      => 'Passwords match',
@@ -1338,6 +1340,16 @@ return [
         '403' => [
             'description' => 'Oops! This page is off-limits. It appears you don\'t have the required permissions to view this content.',
             'title' => '403 Forbidden',
+        ],
+
+        '419' => [
+            'description' => 'Your session expired for security. Go back, reload the page and try again.',
+            'title' => '419 Page expired',
+        ],
+
+        '429' => [
+            'description' => 'You made too many requests in a short time. Wait a minute and try again.',
+            'title' => '429 Too many requests',
         ],
 
         '500' => [

@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Http\Requests\Customer;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 use Webkul\Customer\Facades\Captcha;
 
 class RegistrationRequest extends FormRequest
@@ -25,10 +26,10 @@ class RegistrationRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'first_name' => 'string|required',
-            'last_name' => 'string|required',
-            'email' => 'email|required|unique:customers,email,NULL,id,channel_id,'.core()->getCurrentChannel()->id,
-            'password' => 'confirmed|min:6|required',
+            'first_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\'.\-]+$/u'],
+            'last_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\'.\-]+$/u'],
+            'email' => ['required', 'email:rfc,filter', 'max:120', 'unique:customers,email,NULL,id,channel_id,'.core()->getCurrentChannel()->id],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ];
 
         return Captcha::getValidations($rules);

@@ -5,8 +5,8 @@ return [
         'sessions' => [
             'kicker-login'  => 'Panel de administración',
             'kicker-forgot' => 'Panel de administración · Acceso',
-            'email' => 'Dirección de Correo Electrónico',
-            'forget-password-link' => '¿Olvidaste tu Contraseña?',
+            'email' => 'Correo electrónico',
+            'forget-password-link' => '¿Olvidaste tu contraseña?',
             'loading' => 'Ingresando…',
             'password' => 'Contraseña',
             'powered-by-description' => 'Desarrollado por amvsoft.tech❤️',
@@ -30,12 +30,13 @@ return [
                 'reset-link-sent' => 'Enlace para Restablecer la Contraseña Enviado',
                 'send-failed' => 'No pudimos enviar el correo en este momento. Inténtalo de nuevo en unos minutos.',
                 'sent-spam' => '¿No llega? Revisa la carpeta de spam o de promociones.',
-                'sent-text' => 'Si :email pertenece a una cuenta de administrador, te enviamos un enlace para crear una contraseña nueva.',
+                'sent-text' => 'Te enviamos un enlace a :email para crear una contraseña nueva.',
                 'sent-title' => 'Revisa tu correo',
                 'sign-in-link' => '¿Volver a Iniciar Sesión?',
                 'submit-btn' => 'Enviar enlace',
                 'subtitle' => 'Escribe el correo de tu cuenta de administrador y te enviaremos un enlace para crear una contraseña nueva.',
                 'title' => 'Recuperar Contraseña',
+                'not-found'  => 'Este correo no está registrado como administrador. Revisa que esté bien escrito.',
                 'too-many' => 'Demasiados intentos. Vuelve a intentarlo en :minutes min.',
             ],
         ],
@@ -5102,6 +5103,16 @@ return [
         '403' => [
             'description' => '¡Ups! Esta página está fuera de límites. Parece que no tienes los permisos necesarios para ver este contenido.',
             'title' => '403 Prohibido',
+        ],
+
+        '419' => [
+            'description' => 'Tu sesión expiró por seguridad. Vuelve a la página anterior, recárgala e inténtalo de nuevo.',
+            'title' => '419 Sesión expirada',
+        ],
+
+        '429' => [
+            'description' => 'Hiciste demasiadas solicitudes en poco tiempo. Espera un minuto e inténtalo de nuevo.',
+            'title' => '429 Demasiados intentos',
         ],
 
         '500' => [

@@ -39,7 +39,7 @@
                         data-adm-ajax
                     >
                         <x-admin::form.control-group>
-                            <x-admin::form.control-group.label class="required">
+                            <x-admin::form.control-group.label class="required" for="email">
                                 @lang('admin::app.users.forget-password.create.email')
                             </x-admin::form.control-group.label>
 

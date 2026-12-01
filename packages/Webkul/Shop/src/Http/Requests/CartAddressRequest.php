@@ -46,12 +46,13 @@ class CartAddressRequest extends FormRequest
     private function mergeAddressRules(string $addressType): void
     {
         $this->mergeWithRules([
-            "{$addressType}.company_name" => ['nullable'],
-            "{$addressType}.first_name" => ['required'],
-            "{$addressType}.last_name" => ['required'],
-            "{$addressType}.email" => ['required'],
+            "{$addressType}.company_name" => ['nullable', 'string', 'max:120'],
+            "{$addressType}.first_name" => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\'.\-]+$/u'],
+            "{$addressType}.last_name" => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\'.\-]+$/u'],
+            "{$addressType}.email" => ['required', 'email:rfc,filter', 'max:120'],
             "{$addressType}.address" => ['required', 'array', 'min:1'],
-            "{$addressType}.city" => ['required'],
+            "{$addressType}.address.*" => ['nullable', 'string', 'max:160'],
+            "{$addressType}.city" => ['required', 'string', 'max:80'],
             "{$addressType}.country" => core()->isCountryRequired() ? ['required'] : ['nullable'],
             "{$addressType}.state" => core()->isStateRequired() ? ['required'] : ['nullable'],
             "{$addressType}.postcode" => core()->isPostCodeRequired() ? ['required', new PostCode] : [new PostCode],

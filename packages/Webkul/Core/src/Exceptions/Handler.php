@@ -4,6 +4,7 @@ namespace Webkul\Core\Exceptions;
 
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as BaseHandler;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -21,6 +22,8 @@ class Handler extends BaseHandler
         }
 
         $this->handleAuthenticationException();
+
+        $this->handleResponseException();
 
         $this->handleHttpException();
 
@@ -50,6 +53,17 @@ class Handler extends BaseHandler
     }
 
     /**
+     * An exception that already carries its response (rate limiter with a custom answer,
+     * abort with a redirect...) is sent as is; the catch-all below would turn it into a 500.
+     */
+    protected function handleResponseException(): void
+    {
+        $this->renderable(function (HttpResponseException $exception) {
+            return $exception->getResponse();
+        });
+    }
+
+    /**
      * Handle the http exceptions.
      */
     protected function handleHttpException(): void
@@ -57,7 +71,7 @@ class Handler extends BaseHandler
         $this->renderable(function (HttpException $exception, Request $request) {
             $namespace = $request->is(config('app.admin_url').'/*') ? 'admin' : 'shop';
 
-            $errorCode = in_array($exception->getStatusCode(), [401, 403, 404, 503])
+            $errorCode = in_array($exception->getStatusCode(), [401, 403, 404, 419, 429, 503])
                 ? $exception->getStatusCode()
                 : 500;
 

@@ -38,7 +38,7 @@ Route::get('contact-us', [HomeController::class, 'contactUs'])
 
 Route::post('contact-us/send-mail', [HomeController::class, 'sendContactUsMail'])
     ->name('shop.home.contact_us.send_mail')
-    ->middleware('cache.response');
+    ->middleware('throttle:shop-contact');
 
 /**
  * Complaint book (Libro de Reclamaciones).
@@ -66,7 +66,7 @@ Route::post('search/upload', [SearchController::class, 'upload'])->name('shop.se
  * Subscription routes.
  */
 Route::controller(SubscriptionController::class)->group(function () {
-    Route::post('subscription', 'store')->name('shop.subscription.store');
+    Route::post('subscription', 'store')->name('shop.subscription.store')->middleware('throttle:shop-subscribe');
 
     Route::get('subscription/{token}', 'destroy')->name('shop.subscription.destroy');
 });

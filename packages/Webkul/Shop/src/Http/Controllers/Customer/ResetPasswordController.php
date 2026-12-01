@@ -53,7 +53,7 @@ class ResetPasswordController extends Controller
             $this->validate(request(), [
                 'token' => 'required',
                 'email' => 'required|email',
-                'password' => 'required|confirmed|min:6',
+                'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
             ]);
 
             $response = $this->broker()->reset(
