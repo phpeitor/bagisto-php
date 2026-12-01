@@ -26,6 +26,23 @@ class VatIdRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        // Peru has no EU VAT: the field takes a RUC or a DNI (VatValidator rejected both).
+        if ($this->country === 'PE') {
+            if (! empty($value) && ! PeruTaxId::type((string) $value)) {
+                $fail('customer::app.validations.vat-id.invalid-pe')->translate();
+            }
+
+            return;
+        }
+
+        // No known format for this country (Mexico's RFC, Chile's RUT...): accept it as typed
+        // instead of rejecting every value. A value starting with an EU prefix is still checked.
+        $prefix = strtoupper(substr(preg_replace('/[\s.\-]/', '', (string) $value), 0, 2));
+
+        if (! VatValidator::supports($this->country) && ! VatValidator::supports($prefix)) {
+            return;
+        }
+
         $validator = new VatValidator;
 
         if (! empty($value) && ! $validator->validate($value, $this->country)) {

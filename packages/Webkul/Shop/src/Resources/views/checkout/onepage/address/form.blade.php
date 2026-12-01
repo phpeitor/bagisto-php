@@ -90,46 +90,6 @@
 
             {!! view_render_event('bagisto.shop.checkout.onepage.address.form.email.after') !!}
 
-            <!-- Street Address -->
-            <x-shop::form.control-group>
-                <x-shop::form.control-group.label class="required !mt-0">
-                    @lang('shop::app.checkout.onepage.address.street-address')
-                </x-shop::form.control-group.label>
-
-                <x-shop::form.control-group.control
-                    type="text"
-                    ::name="controlName + '.address.[0]'"
-                    ::value="address.address[0]"
-                    rules="required|address"
-                    :label="trans('shop::app.checkout.onepage.address.street-address')"
-                    :placeholder="trans('shop::app.checkout.onepage.address.street-address')"
-                />
-
-                <x-shop::form.control-group.error
-                    class="mb-2"
-                    ::name="controlName + '.address.[0]'"
-                />
-
-                @if (core()->getConfigData('customer.address.information.street_lines') > 1)
-                    @for ($i = 1; $i < core()->getConfigData('customer.address.information.street_lines'); $i++)
-                        <x-shop::form.control-group.control
-                            type="text"
-                            ::name="controlName + '.address.[{{ $i }}]'"
-                            rules="address"
-                            :label="trans('shop::app.checkout.onepage.address.street-address')"
-                            :placeholder="trans('shop::app.checkout.onepage.address.street-address')"
-                        />
-
-                        <x-shop::form.control-group.error
-                            class="mb-2"
-                            ::name="controlName + '.address.[{{ $i }}]'"
-                        />
-                    @endfor
-                @endif
-            </x-shop::form.control-group>
-
-            {!! view_render_event('bagisto.shop.checkout.onepage.address.form.address.after') !!}
-
             <div class="grid grid-cols-2 gap-x-5 max-md:grid-cols-1">
                 <!-- Country -->
                 <x-shop::form.control-group class="!mb-4">
@@ -139,6 +99,7 @@
 
                     <x-shop::form.control-group.control
                         type="select"
+                        data-combo
                         ::name="controlName + '.country'"
                         ::value="address.country"
                         v-model="selectedCountry"
@@ -173,6 +134,7 @@
                         <template v-if="haveStates">
                             <x-shop::form.control-group.control
                                 type="select"
+                                data-combo
                                 ::name="controlName + '.state'"
                                 rules="{{ core()->isStateRequired() ? 'required' : '' }}"
                                 ::value="address.state"
@@ -251,6 +213,46 @@
 
                 {!! view_render_event('bagisto.shop.checkout.onepage.address.form.postcode.after') !!}
             </div>
+
+            <!-- Street Address -->
+            <x-shop::form.control-group>
+                <x-shop::form.control-group.label class="required !mt-0">
+                    @lang('shop::app.checkout.onepage.address.street-address')
+                </x-shop::form.control-group.label>
+
+                <x-shop::form.control-group.control
+                    type="text"
+                    ::name="controlName + '.address.[0]'"
+                    ::value="address.address[0]"
+                    rules="required|address"
+                    :label="trans('shop::app.checkout.onepage.address.street-address')"
+                    :placeholder="trans('shop::app.checkout.onepage.address.street-address')"
+                />
+
+                <x-shop::form.control-group.error
+                    class="mb-2"
+                    ::name="controlName + '.address.[0]'"
+                />
+
+                @if (core()->getConfigData('customer.address.information.street_lines') > 1)
+                    @for ($i = 1; $i < core()->getConfigData('customer.address.information.street_lines'); $i++)
+                        <x-shop::form.control-group.control
+                            type="text"
+                            ::name="controlName + '.address.[{{ $i }}]'"
+                            rules="address"
+                            :label="trans('shop::app.checkout.onepage.address.street-address')"
+                            :placeholder="trans('shop::app.checkout.onepage.address.street-address')"
+                        />
+
+                        <x-shop::form.control-group.error
+                            class="mb-2"
+                            ::name="controlName + '.address.[{{ $i }}]'"
+                        />
+                    @endfor
+                @endif
+            </x-shop::form.control-group>
+
+            {!! view_render_event('bagisto.shop.checkout.onepage.address.form.address.after') !!}
 
             <!-- Phone Number -->
             <x-shop::form.control-group>

@@ -277,7 +277,7 @@ return [
                     'state' => 'State',
                     'street-address' => 'Street Address',
                     'title' => 'Address',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID',
                 ],
 
                 'edit' => [
@@ -295,7 +295,7 @@ return [
                     'street-address' => 'Street Address',
                     'title' => 'Address',
                     'update-btn' => 'Update',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID',
                 ],
             ],
 
@@ -575,7 +575,7 @@ return [
                         'postcode' => 'Postcode',
                         'state' => 'State',
                         'title' => 'Address Information',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID',
                     ],
 
                     'order-info' => [
@@ -1188,7 +1188,7 @@ return [
                 'street-address' => 'Street Address',
                 'telephone' => 'Telephone',
                 'title' => 'Address',
-                'vat-id' => 'Vat ID',
+                'vat-id' => 'Tax ID',
             ],
 
             'index' => [
@@ -1554,6 +1554,31 @@ return [
     ],
 
     'ux' => [
+        'tax-id' => [
+            'label-pe'    => 'RUC, DNI or CE (optional)',
+            'placeholder' => 'E.g. 20123456789 · 45678912 · 001234567',
+            'ruc-company' => 'Valid RUC · company',
+            'ruc-person'  => 'Valid RUC · person with business',
+            'ruc-other'   => 'Valid RUC',
+            'dni'         => 'Valid DNI',
+            'ce'          => 'Foreigner ID card (CE)',
+            'typing'      => 'DNI: 8 digits · RUC: 11 · CE: 9 to 12',
+            'bad-ruc'     => 'Check the RUC: the check digit does not match',
+            'bad'         => 'Check the document: RUC (11), DNI (8) or CE (9 to 12, no symbols)',
+        ],
+
+        'ubigeo' => [
+            'department' => 'Department',
+            'province'   => 'Province',
+            'district'   => 'District',
+            'label'      => 'Province and district',
+        ],
+
+        'combo' => [
+            'search' => 'Type to search…',
+            'empty'  => 'No results',
+        ],
+
         'cms-flow' => [
             'label'       => 'Laravel development flow',
             'kicker'      => 'Pipeline · Metadatape',

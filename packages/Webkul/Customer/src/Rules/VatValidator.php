@@ -50,6 +50,14 @@ class VatValidator
      *
      * @param  ?string  $formCountry  country code from the input form - used as backup if the VAT number does not contain a country code
      */
+    /**
+     * Whether there is a VAT format for this country (EU members only).
+     */
+    public static function supports(?string $country): bool
+    {
+        return $country !== null && isset(self::$pattern_expression[$country]);
+    }
+
     public function validate(string $vatNumber, ?string $formCountry = null): bool
     {
         $vatNumber = $this->vatCleaner($vatNumber);

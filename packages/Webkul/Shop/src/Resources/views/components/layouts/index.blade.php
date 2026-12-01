@@ -116,6 +116,11 @@
             href="{{ asset('ux/phpeitor-ux.css') }}?v={{ @filemtime(public_path('ux/phpeitor-ux.css')) }}"
         />
 
+        <link
+            rel="stylesheet"
+            href="{{ asset('ux/combo-select.css') }}?v={{ @filemtime(public_path('ux/combo-select.css')) }}"
+        />
+
         <style>
             {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}
         </style>
@@ -202,6 +207,26 @@
 
         <script
             src="{{ asset('ux/phpeitor-ux.js') }}?v={{ @filemtime(public_path('ux/phpeitor-ux.js')) }}"
+            defer
+        ></script>
+
+        {{-- Searchable country / state selects (select[data-combo]) --}}
+        <script
+            src="{{ asset('ux/combo-select.js') }}?v={{ @filemtime(public_path('ux/combo-select.js')) }}"
+            data-search="@lang('shop::app.ux.combo.search')"
+            data-empty="@lang('shop::app.ux.combo.empty')"
+            defer
+        ></script>
+
+        {{-- Peru: department / province / district pickers on address forms (public/ux/ubigeo-pe.*) --}}
+        <script
+            src="{{ asset('ux/ubigeo-pe.js') }}?v={{ @filemtime(public_path('ux/ubigeo-pe.js')) }}"
+            data-src="{{ asset('ux/ubigeo-pe.json') }}?v={{ @filemtime(public_path('ux/ubigeo-pe.json')) }}"
+            data-department="@lang('shop::app.ux.ubigeo.department')"
+            data-province="@lang('shop::app.ux.ubigeo.province')"
+            data-district="@lang('shop::app.ux.ubigeo.district')"
+            data-label="@lang('shop::app.ux.ubigeo.label')"
+            data-tax="{{ json_encode(trans('shop::app.ux.tax-id'), JSON_UNESCAPED_UNICODE) }}"
             defer
         ></script>
 

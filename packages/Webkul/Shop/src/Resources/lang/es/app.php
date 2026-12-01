@@ -277,7 +277,7 @@ return [
                     'state' => 'Estado',
                     'street-address' => 'Dirección',
                     'title' => 'Dirección',
-                    'vat-id' => 'ID de IVA',
+                    'vat-id' => 'ID fiscal',
                 ],
 
                 'edit' => [
@@ -295,7 +295,7 @@ return [
                     'street-address' => 'Dirección',
                     'title' => 'Dirección',
                     'update-btn' => 'Actualizar',
-                    'vat-id' => 'ID de IVA',
+                    'vat-id' => 'ID fiscal',
                 ],
             ],
 
@@ -575,7 +575,7 @@ return [
                         'postcode' => 'Código postal',
                         'state' => 'Estado',
                         'title' => 'Información de la dirección',
-                        'vat-id' => 'ID de IVA',
+                        'vat-id' => 'ID fiscal',
                     ],
 
                     'order-info' => [
@@ -1188,7 +1188,7 @@ return [
                 'street-address' => 'Dirección',
                 'telephone' => 'Teléfono',
                 'title' => 'Dirección',
-                'vat-id' => 'ID de IVA',
+                'vat-id' => 'ID fiscal',
             ],
 
             'index' => [
@@ -1554,6 +1554,31 @@ return [
     ],
 
     'ux' => [
+        'tax-id' => [
+            'label-pe'    => 'RUC, DNI o CE (opcional)',
+            'placeholder' => 'Ej.: 20123456789 · 45678912 · 001234567',
+            'ruc-company' => 'RUC válido · empresa',
+            'ruc-person'  => 'RUC válido · persona con negocio',
+            'ruc-other'   => 'RUC válido',
+            'dni'         => 'DNI válido',
+            'ce'          => 'Carné de extranjería',
+            'typing'      => 'DNI: 8 dígitos · RUC: 11 · CE: 9 a 12',
+            'bad-ruc'     => 'Revisa el RUC: el dígito verificador no coincide',
+            'bad'         => 'Revisa el documento: RUC (11), DNI (8) o CE (9 a 12, sin símbolos)',
+        ],
+
+        'ubigeo' => [
+            'department' => 'Departamento',
+            'province'   => 'Provincia',
+            'district'   => 'Distrito',
+            'label'      => 'Provincia y distrito',
+        ],
+
+        'combo' => [
+            'search' => 'Escribe para buscar…',
+            'empty'  => 'Sin resultados',
+        ],
+
         'cms-flow' => [
             'label'       => 'Flujo de desarrollo con Laravel',
             'kicker'      => 'Pipeline · Metadatape',
