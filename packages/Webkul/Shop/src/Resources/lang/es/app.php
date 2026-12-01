@@ -1554,6 +1554,21 @@ return [
     ],
 
     'ux' => [
+        'cms-flow' => [
+            'label'       => 'Flujo de desarrollo con Laravel',
+            'kicker'      => 'Pipeline · Metadatape',
+            'live'        => 'En vivo',
+            'source'      => 'Entrada',
+            'command'     => 'laravel new tu-proyecto',
+            'source-text' => 'Tu idea entra al pipeline y pasa por cada etapa.',
+            'sink'        => 'Producción',
+            'builds'      => 'Builds',
+            'checks'      => 'controles',
+            'idle'        => 'En espera',
+            'running'     => 'Procesando',
+            'ok'          => 'OK',
+        ],
+
         'flow' => [
             'title'   => '¿Cómo comprar?',
             'label'   => 'Flujo de compra: elige, paga y descarga',

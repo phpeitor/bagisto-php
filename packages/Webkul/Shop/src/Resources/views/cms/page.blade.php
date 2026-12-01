@@ -8,6 +8,12 @@
 @endPush
 
 @push('styles')
+    <!-- Pixel reveal for the page images (public/ux/cms-pixel.*) -->
+    <link
+        rel="stylesheet"
+        href="{{ asset('ux/cms-pixel.css') }}?v={{ @filemtime(public_path('ux/cms-pixel.css')) }}"
+    >
+
     <style>
         /* Restores default list styling stripped by the Tailwind reset for
            page.html_content, editor-generated content (CMS pages). */
@@ -70,8 +76,38 @@
         {{ $page->meta_title }}
     </x-slot>
 
+    @php
+        // Pages whose "title + text + image" blocks become the animated pipeline (public/ux/cms-flow.*).
+        $pxFlow = in_array($page->url_key, ['whats-new'], true);
+    @endphp
+
     <!-- Page Content -->
-    <div class="container mt-8 px-[60px] max-lg:px-8 cms-content">
+    <div
+        class="container mt-8 px-[60px] max-lg:px-8 cms-content"
+        @if ($pxFlow)
+            data-px-flow="{{ json_encode(trans('shop::app.ux.cms-flow'), JSON_UNESCAPED_UNICODE) }}"
+        @endif
+    >
         {!! $page->html_content !!}
     </div>
+
+    @push('scripts')
+        @if ($pxFlow)
+            <link
+                rel="stylesheet"
+                href="{{ asset('ux/cms-flow.css') }}?v={{ @filemtime(public_path('ux/cms-flow.css')) }}"
+            >
+
+            {{-- Before cms-pixel.js: it builds the pipeline, then the pixel reveal wraps the images. --}}
+            <script
+                src="{{ asset('ux/cms-flow.js') }}?v={{ @filemtime(public_path('ux/cms-flow.js')) }}"
+                defer
+            ></script>
+        @endif
+
+        <script
+            src="{{ asset('ux/cms-pixel.js') }}?v={{ @filemtime(public_path('ux/cms-pixel.js')) }}"
+            defer
+        ></script>
+    @endPush
 </x-shop::layouts>
