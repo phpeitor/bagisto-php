@@ -49,6 +49,9 @@ class LoginController extends Controller
         try {
             $user = Socialite::driver($provider)->user();
         } catch (\Exception $e) {
+            // Cancelled on the provider screen or the state expired: say so on the login page.
+            session()->flash('customer_login_social_error', $provider);
+
             return redirect()->route('shop.customer.session.index');
         }
 
@@ -67,6 +70,14 @@ class LoginController extends Controller
         // Back through the login page so the mascot plays its "success" clip before
         // leaving (see Shop SessionController::index and components/auth/shell).
         session()->flash('customer_login_success_redirect', $target);
+
+        // Provider and Google/GitHub photo for the welcome panel (shown once, not stored).
+        $avatar = (string) $user->getAvatar();
+
+        session()->flash('customer_login_social', [
+            'provider' => $provider,
+            'avatar'   => preg_match('#^https://#i', $avatar) ? $avatar : null,
+        ]);
 
         return redirect()->route('shop.customer.session.index');
     }

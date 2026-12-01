@@ -24,7 +24,14 @@ class SessionController extends Controller
             // Just signed in with Google/GitHub: show the page once so the mascot
             // celebrates, then the page itself redirects (components/auth/shell).
             if ($successRedirect = session('customer_login_success_redirect')) {
-                return view('shop::customers.sign-in', ['successRedirect' => $successRedirect]);
+                $social = (array) session('customer_login_social', []);
+
+                return view('shop::customers.sign-in', [
+                    'successRedirect' => $successRedirect,
+                    'successProvider' => $social['provider'] ?? null,
+                    'successAvatar'   => $social['avatar'] ?? null,
+                    'successCustomer' => auth()->guard('customer')->user(),
+                ]);
             }
 
             return redirect()->route('shop.home.index');

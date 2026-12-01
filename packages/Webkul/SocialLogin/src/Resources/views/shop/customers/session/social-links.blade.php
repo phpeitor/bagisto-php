@@ -21,6 +21,7 @@
             href="{{ route('customer.social-login.index', $icon[1]) }}"
             class="transition-all hover:opacity-[0.8]"
             aria-label="@lang('shop::app.ux.social-continue', ['provider' => $providerName])"
+            data-auth-provider="{{ $providerName }}"
         >
             @include('social_login::icons.' . $icon[1])
         </a>
