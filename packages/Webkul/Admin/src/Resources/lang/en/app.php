@@ -3,24 +3,40 @@
 return [
     'users' => [
         'sessions' => [
+            'kicker-login'  => 'Admin panel',
+            'kicker-forgot' => 'Admin panel · Access',
             'email' => 'Email Address',
             'forget-password-link' => 'Forget Password ?',
+            'loading' => 'Signing in…',
             'password' => 'Password',
             'powered-by-description' => 'Powered by :bagisto, an open-source project by :webkul.',
             'submit-btn' => 'Sign In',
             'title' => 'Sign In',
+            'success' => 'Welcome!',
         ],
 
         'forget-password' => [
             'create' => [
+                'back-to-login' => 'Back to sign in',
+                'change-email' => 'Use another email',
                 'email' => 'Registered Email',
                 'email-not-exist' => 'Email Not Exists',
-                'page-title' => 'Forget Password',
+                'expires-note' => 'For security, the link expires in 60 minutes.',
+                'loading' => 'Sending…',
+                'page-title' => 'Forgot Password',
                 'powered-by-description' => 'Powered by :bagisto, an open-source project by :webkul.',
+                'resend' => 'Resend link',
+                'resend-in' => 'Resend in :seconds s',
                 'reset-link-sent' => 'Reset Password link sent',
+                'send-failed' => 'We couldn\'t send the email right now. Please try again in a few minutes.',
+                'sent-spam' => 'Not there? Check your spam or promotions folder.',
+                'sent-text' => 'If :email belongs to an admin account, we sent you a link to create a new password.',
+                'sent-title' => 'Check your email',
                 'sign-in-link' => 'Back to Sign In ?',
-                'submit-btn' => 'Reset',
+                'submit-btn' => 'Send link',
+                'subtitle' => 'Enter your admin account email and we\'ll send you a link to create a new password.',
                 'title' => 'Recover Password',
+                'too-many' => 'Too many attempts. Try again in :minutes min.',
             ],
         ],
 
@@ -76,6 +92,36 @@ return [
     ],
 
     'dashboard' => [
+
+        'ux' => [
+
+            'kicker' => 'Store overview',
+
+            'vs-previous' => 'vs. previous period',
+
+            'vs-yesterday' => 'vs. yesterday',
+
+            'pending-collection' => 'Awaiting payment',
+
+            'no-orders-today' => 'No orders yet today. They will show up here as they come in.',
+
+            'no-data' => 'No data in this period',
+
+            'store-stats-note' => 'For the selected period',
+            'col-product' => 'Product',
+            'col-price' => 'Price',
+            'col-stock' => 'Stock',
+            'col-actions' => 'Actions',
+            'edit' => 'Edit',
+            'empty-top-products' => 'No sales in this period yet',
+            'empty-top-products-text' => 'Best-selling products will show up here with their revenue.',
+            'go-catalog' => 'Go to catalog',
+            'empty-top-customers' => 'No customers with purchases yet',
+            'empty-top-customers-text' => 'Once someone buys, your best customers will show up here.',
+            'go-customers' => 'Go to customers',
+
+        ],
+
         'index' => [
             'add-customer' => 'Add Customer',
             'add-product' => 'Add Product',
@@ -346,6 +392,7 @@ return [
             ],
 
             'view' => [
+                'order-items' => 'Order Items',
                 'amount-per-unit' => ':amount Per Unit x :qty Quantity',
                 'billing-address' => 'Billing Address',
                 'cancel' => 'Cancel',
@@ -4692,6 +4739,7 @@ return [
     'components' => [
         'layouts' => [
             'header' => [
+                'logo-label' => 'Go to dashboard',
                 'account-title' => 'Account',
                 'app-version' => 'Version : :version',
                 'logout' => 'Logout',

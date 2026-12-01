@@ -58,6 +58,45 @@ class LoginController extends Controller
 
         Event::dispatch('customer.after.login', $customer);
 
-        return redirect()->intended(route('shop.customers.account.profile.index'));
+        // The shop and the admin share the session, and opening /admin/login stores
+        // url.intended = /admin/dashboard. Using redirect()->intended() here sent customers
+        // to the admin (and then to /admin/login), so only shop URLs are honoured.
+        $target = $this->safeIntendedUrl(session()->pull('url.intended'))
+            ?? route('shop.customers.account.profile.index');
+
+        // Back through the login page so the mascot plays its "success" clip before
+        // leaving (see Shop SessionController::index and components/auth/shell).
+        session()->flash('customer_login_success_redirect', $target);
+
+        return redirect()->route('shop.customer.session.index');
+    }
+
+    /**
+     * Return the intended URL only when it is a storefront URL on this site.
+     */
+    protected function safeIntendedUrl(?string $url): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        $appHost = parse_url(config('app.url'), PHP_URL_HOST);
+
+        $host = parse_url($url, PHP_URL_HOST);
+
+        $path = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        $adminPrefix = '/'.trim(config('app.admin_url', 'admin'), '/');
+
+        if (
+            ($host && $host !== $appHost)
+            || $path === $adminPrefix
+            || str_starts_with($path, $adminPrefix.'/')
+            || str_starts_with($path, '/customer/login')
+        ) {
+            return null;
+        }
+
+        return $url;
     }
 }

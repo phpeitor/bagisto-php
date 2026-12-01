@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\User;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -45,15 +46,24 @@ class SessionController extends Controller
         $remember = request('remember');
 
         if (! auth()->guard('admin')->attempt(request(['email', 'password']), $remember)) {
+            // AJAX login (login page with the mascot): message shown inside the card.
+            if (request()->expectsJson()) {
+                return new JsonResponse(['message' => trans('admin::app.settings.users.login-error')], 422);
+            }
+
             session()->flash('error', trans('admin::app.settings.users.login-error'));
 
             return redirect()->back();
         }
 
         if (! auth()->guard('admin')->user()->status) {
-            session()->flash('warning', trans('admin::app.settings.users.activate-warning'));
-
             auth()->guard('admin')->logout();
+
+            if (request()->expectsJson()) {
+                return new JsonResponse(['message' => trans('admin::app.settings.users.activate-warning')], 403);
+            }
+
+            session()->flash('warning', trans('admin::app.settings.users.activate-warning'));
 
             return redirect()->route('admin.session.create');
         }
@@ -76,16 +86,33 @@ class SessionController extends Controller
                         });
 
                         if ($childPermission) {
-                            return redirect()->route($childPermission['route']);
+                            return $this->loggedIn(route($childPermission['route']));
                         }
                     }
 
-                    return redirect()->route($permissionDetails['route']);
+                    return $this->loggedIn(route($permissionDetails['route']));
                 }
             }
         }
 
+        if (request()->expectsJson()) {
+            return $this->loggedIn(session()->pull('url.intended', route('admin.dashboard.index')));
+        }
+
         return redirect()->intended(route('admin.dashboard.index'));
+    }
+
+    /**
+     * Successful login: JSON with the target for the AJAX form (the page plays the
+     * mascot's "success" clip and then navigates), a normal redirect otherwise.
+     */
+    protected function loggedIn(string $url)
+    {
+        if (request()->expectsJson()) {
+            return new JsonResponse(['redirect' => $url]);
+        }
+
+        return redirect()->to($url);
     }
 
     /**

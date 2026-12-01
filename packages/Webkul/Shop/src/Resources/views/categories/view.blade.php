@@ -42,13 +42,36 @@
 
     {!! view_render_event('bagisto.shop.categories.view.description.before') !!}
 
-    @if (in_array($category->display_mode, [null, 'description_only', 'products_and_description']))
-        @if ($category->description)
-            <div class="container mt-[34px] px-[60px] max-lg:px-8 max-md:mt-4 max-md:px-4 max-md:text-sm max-sm:text-xs">
+    {{-- Category heading: mono breadcrumb, name as H1 and the description as the lead (phpeitor-ux.css) --}}
+    <header class="ux-cat-head container px-[60px] max-lg:px-8 max-md:px-4">
+        <nav
+            class="ux-cat-head__crumbs"
+            aria-label="@lang('shop::app.ux.category.breadcrumb')"
+        >
+            <a href="{{ route('shop.home.index') }}">@lang('shop::app.ux.category.home')</a>
+
+            @foreach ($category->ancestors()->whereNotNull('parent_id')->get() as $ancestor)
+                <span aria-hidden="true">/</span>
+
+                <a href="{{ $ancestor->url }}">{{ $ancestor->name }}</a>
+            @endforeach
+
+            <span aria-hidden="true">/</span>
+
+            <span aria-current="page">{{ $category->name }}</span>
+        </nav>
+
+        <h1 class="ux-cat-head__title">{{ $category->name }}</h1>
+
+        @if (
+            in_array($category->display_mode, [null, 'description_only', 'products_and_description'])
+            && $category->description
+        )
+            <div class="ux-cat-head__lead">
                 {!! $category->description !!}
             </div>
         @endif
-    @endif
+    </header>
 
     {!! view_render_event('bagisto.shop.categories.view.description.after') !!}
 

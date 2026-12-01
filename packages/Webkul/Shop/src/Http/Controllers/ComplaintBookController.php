@@ -8,12 +8,29 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use Webkul\Shop\Http\Requests\ComplaintBookRequest;
 use Webkul\Shop\Mail\ComplaintBookConfirmation;
 
 class ComplaintBookController extends Controller
 {
+    /**
+     * Complaints a single IP can file per hour. Kept generous on purpose: the
+     * Libro de Reclamaciones must stay available to real consumers by law, this
+     * only stops automated flooding.
+     */
+    protected const STORE_MAX_PER_HOUR = 5;
+
+    /**
+     * DNI lookups a single IP can make per minute / per day. Every lookup spends
+     * quota on the paid DNI API and returns a person's name, so it can't be an
+     * open, unlimited name-by-DNI service.
+     */
+    protected const LOOKUP_MAX_PER_MINUTE = 5;
+
+    protected const LOOKUP_MAX_PER_DAY = 20;
+
     /**
      * Loads the complaint book form for the storefront.
      *
@@ -31,6 +48,16 @@ class ComplaintBookController extends Controller
      */
     public function store(ComplaintBookRequest $complaintBookRequest)
     {
+        $rateKey = 'complaint-book-store:'.$complaintBookRequest->ip();
+
+        if (RateLimiter::tooManyAttempts($rateKey, static::STORE_MAX_PER_HOUR)) {
+            session()->flash('error', trans('shop::app.complaint-book.create.too-many-attempts', [
+                'minutes' => (int) ceil(RateLimiter::availableIn($rateKey) / 60),
+            ]));
+
+            return redirect()->back()->withInput();
+        }
+
         $data = $complaintBookRequest->only([
             'document_type',
             'document_number',
@@ -47,9 +74,9 @@ class ComplaintBookController extends Controller
             'request',
         ]);
 
-        $data['correlative'] = ComplaintBookEntry::nextCorrelative();
+        $entry = ComplaintBookEntry::createWithCorrelative($data);
 
-        $entry = ComplaintBookEntry::create($data);
+        RateLimiter::hit($rateKey, 3600);
 
         try {
             Mail::queue(new ComplaintBookConfirmation($entry));
@@ -71,9 +98,29 @@ class ComplaintBookController extends Controller
      */
     public function lookupDocument(Request $request)
     {
+        // Only DNI (8 digits) is looked up. The number is appended to the API URL,
+        // so anything else could reach other paths/parameters of that API.
         $request->validate([
-            'document_number' => 'required|string|max:20',
+            'document_number' => 'required|digits:8',
         ]);
+
+        $minuteKey = 'complaint-book-lookup:m:'.$request->ip();
+
+        $dayKey = 'complaint-book-lookup:d:'.$request->ip();
+
+        if (
+            RateLimiter::tooManyAttempts($minuteKey, static::LOOKUP_MAX_PER_MINUTE)
+            || RateLimiter::tooManyAttempts($dayKey, static::LOOKUP_MAX_PER_DAY)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => trans('shop::app.complaint-book.create.lookup-too-many'),
+            ], 429);
+        }
+
+        RateLimiter::hit($minuteKey, 60);
+
+        RateLimiter::hit($dayKey, 86400);
 
         $apiUrl = config('services.dni.api_url');
 

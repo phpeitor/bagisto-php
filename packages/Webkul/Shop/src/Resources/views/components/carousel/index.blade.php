@@ -1,6 +1,12 @@
-@props(['options'])
+@props([
+    'options',
+    'hero' => false,
+])
 
-<v-carousel :images="{{ json_encode($options['images'] ?? []) }}">
+<v-carousel
+    :images="{{ json_encode($options['images'] ?? []) }}"
+    :hero="{{ $hero ? 'true' : 'false' }}"
+>
     <div class="overflow-hidden">
         <div class="shimmer aspect-[2.743/1] max-h-screen w-screen"></div>
     </div>
@@ -11,7 +17,17 @@
         type="text/x-template"
         id="v-carousel-template"
     >
-        <div class="relative m-auto flex w-full overflow-hidden">
+        <div
+            class="ux-hero relative m-auto flex w-full overflow-hidden"
+            :class="{ 'is-paused': paused || hovering, 'is-running': running }"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="@lang('shop::app.ux.hero.label')"
+            @mouseenter="hover(true)"
+            @mouseleave="hover(false)"
+            @focusin="hover(true)"
+            @focusout="hover(false)"
+        >
             <!-- Slider -->
             <div
                 class="inline-flex translate-x-0 cursor-pointer transition-transform duration-700 ease-out will-change-transform"
@@ -43,7 +59,7 @@
 
                     <template v-else>
                         <x-shop::media.images.lazy
-                            class="aspect-[2.743/1] max-h-full w-full max-w-full select-none transition-transform duration-300 ease-in-out will-change-transform"
+                            class="aspect-[2.743/1] max-h-full w-full max-w-full select-none object-cover transition-transform duration-300 ease-in-out will-change-transform"
                             ::lazy="index === 0 ? false : true"
                             ::src="image.image"
                             ::srcset="getImageSrcset(image.image)"
@@ -62,9 +78,47 @@
                 </div>
             </div>
 
+            <!-- Home hero copy: fixed message over the slides (phpeitor-ux.css .ux-hero__copy) -->
+            <div
+                class="ux-hero__copy"
+                v-if="hero"
+            >
+                <div v-pre>
+                    @php
+                        $uxHeroCategory = app(\Webkul\Category\Repositories\CategoryRepository::class)
+                            ->getVisibleCategoryTree(core()->getCurrentChannel()->root_category_id)
+                            ->first();
+                    @endphp
+
+                    <p class="ux-hero__kicker">@lang('shop::app.ux.hero.kicker')</p>
+
+                    <h1 class="ux-hero__title">@lang('shop::app.ux.hero.title')</h1>
+
+                    <p class="ux-hero__text">@lang('shop::app.ux.hero.text')</p>
+
+                    <div class="ux-hero__ctas">
+                        <a
+                            class="ux-hero__cta ux-hero__cta--primary"
+                            href="{{ $uxHeroCategory?->url ?? route('shop.home.index') }}"
+                        >
+                            @lang('shop::app.ux.hero.cta-primary')
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+
+                        <a
+                            class="ux-hero__cta"
+                            href="{{ url('php-elephpant') }}"
+                        >
+                            @lang('shop::app.ux.hero.cta-secondary')
+                        </a>
+                    </div>
+                </div>
+            </div>
+
             <!-- Navigation -->
             <span
-                class="icon-arrow-left absolute left-2.5 top-1/2 -mt-[22px] hidden w-auto rounded-full bg-black/80 p-3 text-2xl font-bold text-white opacity-30 transition-all md:inline-block"
+                class="ux-hero__arrow ux-hero__arrow--prev icon-arrow-left"
                 :class="{
                     'cursor-not-allowed': direction == 'ltr' && currentIndex == 0,
                     'cursor-pointer hover:opacity-100': direction == 'ltr' ? currentIndex > 0 : currentIndex <= 0
@@ -78,7 +132,7 @@
             </span>
 
             <span
-                class="icon-arrow-right absolute right-2.5 top-1/2 -mt-[22px] hidden w-auto rounded-full bg-black/80 p-3 text-2xl font-bold text-white opacity-30 transition-all md:inline-block"
+                class="ux-hero__arrow ux-hero__arrow--next icon-arrow-right"
                 :class="{
                     'cursor-not-allowed': direction == 'rtl' && currentIndex == 0,
                     'cursor-pointer hover:opacity-100': direction == 'rtl' ? currentIndex < 0 : currentIndex >= 0
@@ -91,22 +145,44 @@
             >
             </span>
 
-            <!-- Pagination -->
-            <div class="absolute bottom-5 left-0 flex w-full justify-center max-md:bottom-3.5 max-sm:bottom-2.5">
-                <div
-                    v-for="(image, index) in images"
-                    :key="index"
-                    class="sm:p-2.5 mx-1 h-3 w-3 cursor-pointer rounded-full max-md:h-2 max-md:w-2 max-sm:h-1.5 max-sm:w-1.5
-                    p-2 focus:outline-none"
-                    :class="{ 'bg-navyBlue': index === Math.abs(currentIndex), 'opacity-30 bg-gray-500': index !== Math.abs(currentIndex) }"
-                    role="button"
-                    tabindex="0"
-                    :aria-label="'Go to slide ' + (index + 1)"
-                    @click="navigateByPagination(index)"
-                    @keydown.enter="navigateByPagination(index)"
-                    @keydown.space.prevent="navigateByPagination(index)"
-                >
+            <!-- Controls: progress segments (fill = time left on the slide), counter, pause -->
+            <div
+                class="ux-hero__bar"
+                v-if="images?.length >= 2"
+            >
+                <div class="ux-hero__segs">
+                    <button
+                        type="button"
+                        v-for="(image, index) in images"
+                        :key="index"
+                        class="ux-hero__seg"
+                        :class="{ 'is-done': index < Math.abs(currentIndex), 'is-on': index === Math.abs(currentIndex) }"
+                        :aria-label="'@lang('shop::app.ux.hero.go-to')'.replace(':n', index + 1)"
+                        :aria-current="index === Math.abs(currentIndex) ? 'true' : null"
+                        @click="navigateByPagination(index)"
+                    >
+                        <span
+                            :key="'fill-' + cycle"
+                            :style="{ animationDuration: interval + 'ms' }"
+                        ></span>
+                    </button>
                 </div>
+
+                <span
+                    class="ux-hero__count"
+                    aria-hidden="true"
+                >@{{ String(Math.abs(currentIndex) + 1).padStart(2, '0') }} / @{{ String(images.length).padStart(2, '0') }}</span>
+
+                <button
+                    type="button"
+                    class="ux-hero__pause"
+                    :aria-label="paused ? '@lang('shop::app.ux.hero.play')' : '@lang('shop::app.ux.hero.pause')'"
+                    :aria-pressed="paused ? 'true' : 'false'"
+                    @click="togglePause"
+                >
+                    <svg v-if="paused" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                    <svg v-else viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>
+                </button>
             </div>
         </div>
     </script>
@@ -115,7 +191,11 @@
         app.component("v-carousel", {
             template: '#v-carousel-template',
 
-            props: ['images'],
+            props: {
+                images: { type: Array, default: () => [] },
+
+                hero: { type: Boolean, default: false },
+            },
 
             data() {
                 return {
@@ -130,6 +210,11 @@
                     autoPlayInterval: null,
                     direction: 'ltr',
                     startFrom: 1,
+                    interval: 6000,
+                    cycle: 0,
+                    paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+                    hovering: false,
+                    running: false,
                 };
             },
 
@@ -393,11 +478,39 @@
                 play() {
                     clearInterval(this.autoPlayInterval);
 
+                    // Restart the active segment's fill so it matches the new timer.
+                    this.cycle++;
+
+                    this.running = ! (this.paused || this.hovering || this.images.length < 2);
+
+                    if (! this.running) {
+                        return;
+                    }
+
                     this.autoPlayInterval = setInterval(() => {
                         this.currentIndex = (this.currentIndex + this.startFrom) % this.images.length;
 
                         this.setPositionByIndex();
-                    }, 5000);
+
+                        this.cycle++;
+                    }, this.interval);
+                },
+
+                togglePause() {
+                    this.paused = ! this.paused;
+
+                    this.play();
+                },
+
+                // Hold the slide while the pointer or keyboard focus is on it (WCAG 2.2.2).
+                hover(state) {
+                    if (this.hovering === state) {
+                        return;
+                    }
+
+                    this.hovering = state;
+
+                    this.play();
                 },
 
                 cleanup() {

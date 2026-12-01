@@ -42,3 +42,6 @@ skills-lock.json
 /claude
 yarn.lock
 yarn-error.log
+
+# Respaldos locales del .env (contienen secretos)
+.env.backup*

@@ -1,6 +1,6 @@
 # Cambios implementados
 
-Fecha de actualizacion: 2026-09-07
+Fecha de actualizacion: 2026-11-30
 
 ## 1 Proyecto (Bagisto)
 
@@ -138,3 +138,66 @@ Causa raiz en dos capas independientes (ambas necesarias):
 - Selector de idioma confirmado funcional (era cache de navegador).
 - Cambiar a ingles cambia moneda a USD automaticamente (y viceversa a la moneda base al volver a espanol).
 - Titulo/SEO del home consistente ("PHPeitor Store - Metadatape") en espanol e ingles.
+---
+
+# Sesion 2026-11-30 (seguridad de pagos, descripciones, libro de reclamaciones y produccion)
+
+## 15 Culqi (Yape/billetera/banca movil/agente/PagoEfectivo): no se puede pagar menos que el pedido
+
+- Archivo: `packages/Webkul/Culqi/src/Http/Controllers/OrderController.php`
+- Problema: `place()` aceptaba cualquier `order_id` enviado por el navegador sin comparar su monto con el carrito. Se podia crear una orden Culqi con un carrito barato, llenar el carrito despues y confirmar el pedido caro con esa orden; al pagar el monto barato, el webhook marcaba como pagado el pedido caro.
+- Fix: `store()` recalcula totales y guarda en sesion (`culqi_order`) el id de la orden Culqi, `cart_id`, monto en centimos y moneda. `place()` (`matchesStoredCulqiOrder`) exige que coincidan los cuatro; si no, responde con `culqi::app.errors.cart-changed` y deja un warning en `culqi.log`.
+- Archivo: `packages/Webkul/Culqi/src/Http/Controllers/WebhookController.php`
+- `markOrderPaid()`: solo actua si el pedido esta en `pending_payment` (Culqi reintenta webhooks). Compara `amount`/`currency_code` del payload con `grand_total`/`order_currency_code`; si no coinciden, NO factura, marca el pedido `fraud` y registra un log `critical`. Al facturar, guarda el `invoice_id` en la transaccion.
+- `cancelOrder()`: usa `OrderRepository::cancel()` (devuelve stock al inventario) en vez de solo cambiar el estado.
+- Nota operativa: a la fecha, `culqi.log` solo muestra eventos `order.creation.succeeded` y `charge.creation.succeeded`, nunca `order.status.changed`. Verificar en CulqiPanel > Desarrollo > Webhooks que ese evento este activado; sin el, los pedidos de pago diferido se quedan en "pendiente de pago".
+
+## 16 Culqi (tarjeta): cobro sin pedido y doble cobro
+
+- Archivo: `packages/Webkul/Culqi/src/Http/Controllers/ChargeController.php`
+- `Cart::collectTotals()` ahora se ejecuta ANTES de cobrar (antes se cobraba con el total sin recalcular).
+- Solo se acepta como pago una respuesta `201` con `object = charge`. Un `200` con `action_code = REVIEW` (3DS) ya no genera pedido; muestra `charge-not-completed`. 3DS sigue sin estar implementado.
+- Si el cobro sale bien y la creacion del pedido falla, el cobro se reembolsa automaticamente (`POST /v2/refunds`, reason `solicitud_comprador`). Si el reembolso tambien falla, queda un log `critical` en `culqi.log` para reembolsarlo a mano.
+- El cobro (`chr_...`) se guarda en `order_transactions` (type `charge`) con el `invoice_id`, para conciliar y reembolsar.
+- Archivo: `packages/Webkul/Culqi/src/Http/Controllers/Controller.php`: helpers comunes `withCartLock()` (`Cache::lock('culqi-cart-{id}')` y relectura de `is_active` en BD), `freshCart()`, `amountInCents()`, `errorResponse()` y `client()` (Guzzle con timeout de 30 s).
+- Vista `culqi-checkout.blade.php`: una respuesta `409` (otra peticion ya procesa el mismo carrito, doble clic) se ignora sin mostrar error.
+- Textos nuevos en `Culqi/src/Resources/lang/{es,en}/app.php`: `in-progress`, `charge-not-completed`, `cart-changed`, `order-failed-refunded`, `order-failed-not-refunded`.
+
+## 17 Descripcion de producto: XSS por `html_entity_decode`
+
+- Archivos: `packages/Webkul/Shop/src/Resources/views/products/view.blade.php` (lineas ~91, ~175, ~370) y `packages/Webkul/Shop/src/Http/Resources/ProductResource.php`.
+- Problema: `html_entity_decode()` se aplicaba DESPUES de HTMLPurifier, asi que un texto `&lt;script&gt;` se convertia en un `<script>` real. Las importaciones CSV/Excel tampoco pasan por el purificador.
+- Fix: `{!! clean_content(html_entity_decode(...)) !!}`. Se mantiene el decodificado (el HTML pegado como texto sigue viendose con formato), pero se purifica al final con la whitelist de `config/purify.php`.
+- Verificado: las 36 descripciones de `product_flat` se ven identicas antes y despues; el payload `<script>`/`onerror` queda eliminado; listas y tablas se conservan.
+- Limitacion: las etiquetas que no estan en `HTML.Allowed` (`div`, `iframe`, `video`, `code`...) se eliminan. Si se necesitan, hay que agregarlas a `config/purify.php`.
+
+## 18 Libro de reclamaciones: limites, validacion de DNI y correlativo
+
+- Archivo: `packages/Webkul/Shop/src/Http/Controllers/ComplaintBookController.php`
+- `lookupDocument`: el documento debe tener exactamente 8 digitos (`digits:8`). Antes aceptaba hasta 20 caracteres libres que se pegaban a `DNI_API_URL`. Limite por IP: 5 por minuto y 20 por dia; al superarlo responde `429` con `lookup-too-many`.
+- `store`: maximo 5 reclamos por hora por IP; al superarlo vuelve al formulario con los datos y el mensaje `too-many-attempts`. El limite es holgado a proposito, porque el libro debe estar disponible por ley.
+- Vista `complaint-book/create.blade.php`: el JS muestra el mensaje del servidor cuando la consulta falla.
+- Archivo: `app/Models/ComplaintBookEntry.php`: se reemplaza `nextCorrelative()` (`count() + 1`, que chocaba con el `unique` en envios simultaneos o tras borrar un reclamo) por `createWithCorrelative()`. Usa una fila por año en `complaint_book_sequences` con `lockForUpdate()` dentro de una transaccion.
+- Migracion: `database/migrations/2026_11_30_000000_create_complaint_book_sequences_table.php`. Inicializa el contador con el mayor correlativo existente por año (2026 -> 1). Ya ejecutada en el servidor.
+- Verificado en MySQL dentro de una transaccion con rollback: 0002, 0003, borrado de 0003, luego 0004 (sin choque).
+
+## 19 Produccion: `.env`, logs, cron y cola
+
+- `.env` (no versionado; respaldo en `.env.backup-2026-11-30`): `APP_ENV=production`, `LOG_LEVEL=warning`, `LOG_STACK=daily`, `LOG_DAILY_DAYS=14`, `QUEUE_CONNECTION=database`. La cache y la sesion siguen en `file`, porque Redis no esta instalado.
+- Archivo: `packages/Webkul/Culqi/src/Providers/CulqiServiceProvider.php`: canal `culqi` con rotacion `daily`, 90 dias y nivel `info` fijo (auditoria de pagos).
+- Cron (crontab de `www-data`): `* * * * * cd /var/www/bagisto && php artisan schedule:run`. Antes no existia, asi que nunca corrian `product:price-rule:index`, `indexer:index --type=price`, `campaign:process` ni `invoice:cron`.
+- Worker: servicio systemd `bagisto-queue` (`/etc/systemd/system/bagisto-queue.service`, usuario `www-data`, `queue:work database --tries=3 --backoff=60 --timeout=120 --max-time=3600`, `Restart=always`).
+
+## 20 Reglas operativas nuevas
+
+- Ejecutar artisan SIEMPRE como `www-data`: `sudo -u www-data php artisan ...`. Si se ejecuta como root, quedan archivos en `storage/` y `bootstrap/cache/` que la web no puede reescribir (provoco un 500 en `/libro-reclamaciones` en esta sesion). `deploy` no pertenece al grupo `www-data`.
+- Despues de cada cambio de codigo o del `.env`: `sudo -u www-data php artisan queue:restart`.
+- Diagnostico de la cola: `journalctl -u bagisto-queue -n 30` y la tabla `failed_jobs`.
+
+## 21 Pendientes
+
+- Probar en el sandbox de Culqi: tarjeta, Yape y PagoEfectivo/billetera de punta a punta, incluido el webhook `order.status.changed`.
+- Confirmar que llegan los correos (pedido y reclamo) ahora que van por la cola.
+- Activar el captcha (Configuracion > Cliente > Captcha); `ComplaintBookRequest` ya lo exige cuando esta activo.
+- PHP-FPM `pm.max_children = 5`, compartido con otras apps del VPS; llego al limite el 2026-11-30.
+- 3DS en Culqi (tarjeta), si aparecen rechazos por `REVIEW`.

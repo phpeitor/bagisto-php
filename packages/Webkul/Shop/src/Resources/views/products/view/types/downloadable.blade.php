@@ -24,7 +24,35 @@
         </div>
     @endif
 
-    @if ($product->downloadable_links->count())
+    @if ($product->downloadable_links->count() === 1)
+        {{-- Only one file: nothing to choose. It used to be a required checkbox that
+             VeeValidate left unchecked, so "Add to cart" failed until it was ticked. --}}
+        @php($uxLink = $product->downloadable_links->first())
+
+        <input
+            type="hidden"
+            name="links[]"
+            value="{{ $uxLink->id }}"
+        >
+
+        <div class="ux-pd-file" v-pre>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>
+
+            <span>
+                <small>@lang('shop::app.ux.product.includes')</small>
+                {{ $uxLink->price > 0 ? $uxLink->title . ' + ' . core()->currency($uxLink->price) : $uxLink->title }}
+            </span>
+
+            @if ($uxLink->sample_file || $uxLink->sample_url)
+                <a
+                    href="{{ route('shop.downloadable.download_sample', ['type' => 'link', 'id' => $uxLink->id]) }}"
+                    target="_blank"
+                >
+                    @lang('shop::app.products.view.type.downloadable.sample')
+                </a>
+            @endif
+        </div>
+    @elseif ($product->downloadable_links->count())
         <label class="mb-4 mt-8 flex font-medium max-sm:mb-1.5 max-sm:mt-3">
             @lang('shop::app.products.view.type.downloadable.links')
         </label>

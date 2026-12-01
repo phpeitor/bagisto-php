@@ -4,13 +4,15 @@
     </x-slot>
 
     <!-- User Details Section -->
-    <div class="flex items-center justify-between gap-4 mb-5 max-sm:flex-wrap">
+    <div class="ux-dash-head flex items-end justify-between gap-4 mb-5 max-sm:flex-wrap">
         <div class="grid gap-1.5">
-            <p class="text-xl font-bold !leading-normal text-gray-800 dark:text-white" v-pre>
+            <p class="ux-dash-head__kicker">@lang('admin::app.dashboard.ux.kicker')</p>
+
+            <p class="ux-dash-head__title" v-pre>
                 @lang('admin::app.dashboard.index.user-name', ['user_name' => auth()->guard('admin')->user()->name])
             </p>
 
-            <p class="!leading-normal text-gray-600 dark:text-gray-300">
+            <p class="ux-dash-head__lead">
                 @lang('admin::app.dashboard.index.user-info')
             </p>
         </div>
@@ -27,14 +29,14 @@
     </div>
 
     <!-- Body Component -->
-    <div class="mt-3.5 flex gap-2.5 max-xl:flex-wrap">
+    <div class="ux-dash mt-3.5 flex gap-6 max-xl:flex-wrap">
         <!-- Left Section -->
         <div class="flex flex-col flex-1 gap-8 max-xl:flex-auto">
             {!! view_render_event('bagisto.admin.dashboard.overall_details.before') !!}
 
             <!-- Overall Details -->
             <div class="flex flex-col gap-2">
-                <p class="text-base font-semibold text-gray-600 dark:text-gray-300">
+                <p class="ux-sec-title">
                     @lang('admin::app.dashboard.index.overall-details')
                 </p>
 
@@ -48,7 +50,7 @@
 
             <!-- Todays Details -->
             <div class="flex flex-col gap-2">
-                <p class="text-base font-semibold text-gray-600 dark:text-gray-300">
+                <p class="ux-sec-title">
                     @lang('admin::app.dashboard.index.today-details')
                 </p>
 
@@ -62,7 +64,7 @@
 
             <!-- Stock Threshold -->
             <div class="flex flex-col gap-2">
-                <p class="text-base font-semibold text-gray-600 dark:text-gray-300">
+                <p class="ux-sec-title">
                     @lang('admin::app.dashboard.index.stock-threshold')
                 </p>
 
@@ -76,14 +78,14 @@
         <!-- Right Section -->
         <div class="flex w-[360px] max-w-full flex-col gap-2 max-sm:w-full">
             <!-- First Component -->
-            <p class="text-base font-semibold text-gray-600 dark:text-gray-300">
+            <p class="ux-sec-title">
                 @lang('admin::app.dashboard.index.store-stats')
             </p>
 
             {!! view_render_event('bagisto.admin.dashboard.store_stats.before') !!}
 
             <!-- Store Stats -->
-            <div class="bg-white rounded box-shadow dark:bg-gray-900">
+            <div class="ux-stats-card">
                 <!-- Total Sales Details -->
                 @include('admin::dashboard.total-sales')
 

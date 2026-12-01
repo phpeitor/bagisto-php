@@ -19,7 +19,7 @@
 
     <!-- Page Header -->
     <div class="flex flex-wrap">
-        <div class="flex w-full justify-between border border-b border-l-0 border-r-0 border-t-0 px-[60px] py-4 max-lg:px-8 max-md:px-4">
+        <div class="ux-co-bar flex w-full justify-between border border-b border-l-0 border-r-0 border-t-0 px-[60px] py-4 max-lg:px-8 max-md:px-4">
             <div class="flex items-center gap-x-14 max-[1180px]:gap-x-9">
                 {!! view_render_event('bagisto.shop.checkout.cart.logo.before') !!}
 
@@ -101,7 +101,7 @@
                         class="mt-8 flex flex-wrap gap-20 pb-8 max-1060:flex-col max-md:mt-0 max-md:gap-[30px] max-md:pb-0"
                         v-if="cart?.items?.length"
                     >
-                        <div class="flex flex-1 flex-col gap-6 max-md:gap-5">
+                        <div class="ux-cart-items flex flex-1 flex-col gap-6 max-md:gap-5">
 
                             {!! view_render_event('bagisto.shop.checkout.cart.cart_mass_actions.before') !!}
 
@@ -136,7 +136,7 @@
 
                                 <div v-if="selectedItemsCount">
                                     <span
-                                        class="cursor-pointer text-base text-blue-700 max-sm:text-xs"
+                                        class="cursor-pointer text-base ux-cart-link text-blue-700 max-sm:text-xs"
                                         role="button"
                                         tabindex="0"
                                         @click="removeSelectedItems"
@@ -148,7 +148,7 @@
                                         <span class="mx-2.5 border-r-2 border-zinc-200"></span>
 
                                         <span
-                                            class="cursor-pointer text-base text-blue-700 max-sm:text-xs"
+                                            class="cursor-pointer text-base ux-cart-link text-blue-700 max-sm:text-xs"
                                             role="button"
                                             tabindex="0"
                                             @click="moveToWishlistSelectedItems"
@@ -254,7 +254,7 @@
                                                                 <template v-if="attribute?.attribute_type === 'file'">
                                                                     <a
                                                                         :href="attribute.file_url"
-                                                                        class="text-blue-700"
+                                                                        class="ux-cart-link text-blue-700"
                                                                         target="_blank"
                                                                         :download="attribute.file_name"
                                                                     >
@@ -297,7 +297,7 @@
                                                 </p>
 
                                                 <span
-                                                    class="cursor-pointer text-base text-blue-700 max-md:hidden"
+                                                    class="cursor-pointer text-base ux-cart-link text-blue-700 max-md:hidden"
                                                     role="button"
                                                     tabindex="0"
                                                     @click="removeItem(item.id)"
@@ -321,7 +321,7 @@
 
                                                 <!-- For Mobile view Remove Button -->
                                                 <span
-                                                    class="hidden cursor-pointer text-sm text-blue-700 max-md:block"
+                                                    class="hidden cursor-pointer text-sm ux-cart-link text-blue-700 max-md:block"
                                                     role="button"
                                                     tabindex="0"
                                                     @click="removeItem(item.id)"
@@ -367,7 +367,7 @@
 
                                         <!-- Cart Item Remove Button -->
                                         <span
-                                            class="cursor-pointer text-base text-blue-700"
+                                            class="cursor-pointer text-base ux-cart-link text-blue-700"
                                             role="button"
                                             tabindex="0"
                                             @click="removeItem(item.id)"
@@ -422,24 +422,37 @@
                     </div>
 
                     <!-- Empty Cart Section -->
+                    <!-- Empty state with a way back into the store (phpeitor-ux.css .ux-empty) -->
                     <div
-                        class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center"
+                        class="ux-empty"
                         v-else
                     >
-                        <img
-                            class="max-md:h-[100px] max-md:w-[100px]"
-                            src="{{ bagisto_asset('images/thank-you.png') }}"
-                            alt="@lang('shop::app.checkout.cart.index.empty-product')"
-                            loading="lazy"
-                            decoding="async"
-                        />
+                        <span class="ux-empty__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                        </span>
 
-                        <p
-                            class="text-xl max-md:text-sm"
-                            role="heading"
+                        <p class="ux-empty__kicker">@lang('shop::app.ux.empty.cart-kicker')</p>
+
+                        <h1 class="ux-empty__title">@lang('shop::app.checkout.cart.index.empty-product')</h1>
+
+                        <p class="ux-empty__text">@lang('shop::app.ux.empty.cart-text')</p>
+
+                        <a
+                            href="{{ route('shop.home.index') }}"
+                            class="primary-button ux-empty__cta"
                         >
-                            @lang('shop::app.checkout.cart.index.empty-product')
-                        </p>
+                            @lang('shop::app.ux.empty.cart-cta')
+                        </a>
+
+                        <nav
+                            class="ux-empty__chips"
+                            aria-label="@lang('shop::app.ux.empty.categories')"
+                            v-pre
+                        >
+                            @foreach (app(\Webkul\Category\Repositories\CategoryRepository::class)->getVisibleCategoryTree(core()->getCurrentChannel()->root_category_id)->take(4) as $uxCategory)
+                                <a href="{{ $uxCategory->url }}">{{ $uxCategory->name }}</a>
+                            @endforeach
+                        </nav>
                     </div>
                 </template>
             </div>

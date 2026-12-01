@@ -486,8 +486,12 @@
                                 showMessage(data.message || '', true);
                             }
                         })
-                        .catch(function () {
-                            showMessage(lookupFailedText, true);
+                        .catch(function (error) {
+                            var message = error && error.response && error.response.data
+                                ? error.response.data.message
+                                : null;
+
+                            showMessage(message || lookupFailedText, true);
                         });
                 }, true);
             })();

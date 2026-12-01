@@ -149,6 +149,12 @@
                                 window.location.href = "{{ route('shop.checkout.onepage.success') }}";
                             })
                             .catch(error => {
+                                // 409: the same cart is already being charged/placed by an
+                                // earlier request (double click) — that one will redirect.
+                                if (error.response?.status === 409) {
+                                    return;
+                                }
+
                                 this.isProcessing = false;
 
                                 this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message || '@lang('culqi::app.errors.something-went-wrong')' });
@@ -165,6 +171,12 @@
                                 window.location.href = "{{ route('shop.checkout.onepage.success') }}";
                             })
                             .catch(error => {
+                                // 409: the same cart is already being charged/placed by an
+                                // earlier request (double click) — that one will redirect.
+                                if (error.response?.status === 409) {
+                                    return;
+                                }
+
                                 this.isProcessing = false;
 
                                 this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message || '@lang('culqi::app.errors.something-went-wrong')' });

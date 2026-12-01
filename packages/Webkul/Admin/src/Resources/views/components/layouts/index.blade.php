@@ -58,23 +58,18 @@
         href="{{ url('cache/logo/bagisto.png') }}"
     >
 
-    @if ($favicon = core()->getConfigData('general.design.admin_logo.favicon'))
-        <link
-            type="image/x-icon"
-            href="{{ Storage::url($favicon) }}"
-            rel="shortcut icon"
-            sizes="16x16"
-        >
-    @else
-        <link
-            type="image/x-icon"
-            href="{{ bagisto_asset('images/favicon.ico') }}"
-            rel="shortcut icon"
-            sizes="16x16"
-        />
-    @endif
+    {{-- Same favicon as the store (channel favicon), so admin and shop tabs match --}}
+    @php($uxFavicon = core()->getDefaultChannel()?->favicon_url ?? bagisto_asset('images/favicon.ico'))
+
+    <link rel="icon" type="image/png" sizes="80x80" href="{{ $uxFavicon }}">
+    <link rel="apple-touch-icon" href="{{ $uxFavicon }}">
 
     @stack('styles')
+
+    {{-- Metadatape admin UX layer: Geist type, AMV logo sweep, shell, dashboard (public/ux) --}}
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="{{ asset('ux/admin-ux.css') }}?v={{ @filemtime(public_path('ux/admin-ux.css')) }}">
 
     <style>
         {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}
@@ -161,6 +156,8 @@
     </script>
 
     {!! view_render_event('bagisto.admin.layout.vue-app-mount.after') !!}
+
+    <script src="{{ asset('ux/admin-ux.js') }}?v={{ @filemtime(public_path('ux/admin-ux.js')) }}" defer></script>
 </body>
 
 </html>

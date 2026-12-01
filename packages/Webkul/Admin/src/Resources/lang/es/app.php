@@ -3,24 +3,40 @@
 return [
     'users' => [
         'sessions' => [
+            'kicker-login'  => 'Panel de administración',
+            'kicker-forgot' => 'Panel de administración · Acceso',
             'email' => 'Dirección de Correo Electrónico',
             'forget-password-link' => '¿Olvidaste tu Contraseña?',
+            'loading' => 'Ingresando…',
             'password' => 'Contraseña',
             'powered-by-description' => 'Desarrollado por amvsoft.tech❤️',
             'submit-btn' => 'Iniciar Sesión',
             'title' => 'Iniciar Sesión',
+            'success' => '¡Bienvenido!',
         ],
 
         'forget-password' => [
             'create' => [
+                'back-to-login' => 'Volver a iniciar sesión',
+                'change-email' => 'Usar otro correo',
                 'email' => 'Correo Electrónico Registrado',
                 'email-not-exist' => 'El Correo Electrónico no Existe',
-                'page-title' => 'Olvidar Contraseña',
+                'expires-note' => 'Por seguridad, el enlace vence en 60 minutos.',
+                'loading' => 'Enviando…',
+                'page-title' => 'Recuperar Contraseña',
                 'powered-by-description' => 'Desarrollado por amvsoft.tech❤️',
+                'resend' => 'Reenviar enlace',
+                'resend-in' => 'Reenviar en :seconds s',
                 'reset-link-sent' => 'Enlace para Restablecer la Contraseña Enviado',
+                'send-failed' => 'No pudimos enviar el correo en este momento. Inténtalo de nuevo en unos minutos.',
+                'sent-spam' => '¿No llega? Revisa la carpeta de spam o de promociones.',
+                'sent-text' => 'Si :email pertenece a una cuenta de administrador, te enviamos un enlace para crear una contraseña nueva.',
+                'sent-title' => 'Revisa tu correo',
                 'sign-in-link' => '¿Volver a Iniciar Sesión?',
-                'submit-btn' => 'Restablecer',
+                'submit-btn' => 'Enviar enlace',
+                'subtitle' => 'Escribe el correo de tu cuenta de administrador y te enviaremos un enlace para crear una contraseña nueva.',
                 'title' => 'Recuperar Contraseña',
+                'too-many' => 'Demasiados intentos. Vuelve a intentarlo en :minutes min.',
             ],
         ],
 
@@ -76,6 +92,36 @@ return [
     ],
 
     'dashboard' => [
+
+        'ux' => [
+
+            'kicker' => 'Resumen de la tienda',
+
+            'vs-previous' => 'vs. periodo anterior',
+
+            'vs-yesterday' => 'vs. ayer',
+
+            'pending-collection' => 'Pendiente de cobro',
+
+            'no-orders-today' => 'Todavía no hay pedidos hoy. Aparecerán aquí en cuanto entren.',
+
+            'no-data' => 'Sin datos en este periodo',
+
+            'store-stats-note' => 'Del periodo elegido',
+            'col-product' => 'Producto',
+            'col-price' => 'Precio',
+            'col-stock' => 'Stock',
+            'col-actions' => 'Acciones',
+            'edit' => 'Editar',
+            'empty-top-products' => 'Aún no hay ventas en este periodo',
+            'empty-top-products-text' => 'Los productos más vendidos aparecerán aquí con sus ingresos.',
+            'go-catalog' => 'Ver catálogo',
+            'empty-top-customers' => 'Aún no hay clientes con compras',
+            'empty-top-customers-text' => 'Cuando alguien compre, verás aquí a tus mejores clientes.',
+            'go-customers' => 'Ver clientes',
+
+        ],
+
         'index' => [
             'add-customer' => 'Agregar Cliente',
             'add-product' => 'Agregar Producto',
@@ -346,6 +392,7 @@ return [
             ],
 
             'view' => [
+                'order-items' => 'Artículos del pedido',
                 'amount-per-unit' => ':amount Por Unidad x :qty Cantidad',
                 'billing-address' => 'Dirección de Facturación',
                 'cancel' => 'Cancelar',
@@ -4692,6 +4739,7 @@ return [
     'components' => [
         'layouts' => [
             'header' => [
+                'logo-label' => 'Ir al panel',
                 'account-title' => 'Cuenta',
                 'app-version' => 'Versión : :version',
                 'logout' => 'Cerrar Sesión',

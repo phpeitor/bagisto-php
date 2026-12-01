@@ -4,14 +4,23 @@
             @continue
         @endif
 
-        @php 
-            $icon = explode('_', $social); 
+        @php
+            $icon = explode('_', $social);
+
+            // $icon[0] is just "enable"; the label used to read "enable" (tooltip + screen readers).
+            $providerName = [
+                'facebook'        => 'Facebook',
+                'twitter'         => 'X (Twitter)',
+                'google'          => 'Google',
+                'linkedin-openid' => 'LinkedIn',
+                'github'          => 'GitHub',
+            ][$icon[1]] ?? ucfirst($icon[1]);
         @endphp
 
         <a
             href="{{ route('customer.social-login.index', $icon[1]) }}"
             class="transition-all hover:opacity-[0.8]"
-            aria-label="{{ $icon[0] }}"
+            aria-label="@lang('shop::app.ux.social-continue', ['provider' => $providerName])"
         >
             @include('social_login::icons.' . $icon[1])
         </a>

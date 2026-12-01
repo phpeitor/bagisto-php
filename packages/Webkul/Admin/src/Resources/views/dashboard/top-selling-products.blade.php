@@ -34,9 +34,11 @@
                 >
                     <a
                         :href="`{{route('admin.catalog.products.edit', '')}}/${item.id}`"
-                        class="flex gap-2.5 border-b p-4 transition-all last:border-b-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-950"
-                        v-for="item in report.statistics"
+                        class="ux-top-item flex gap-2.5 border-b p-4 transition-all last:border-b-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-950"
+                        v-for="(item, index) in report.statistics"
                     >
+                        <span class="ux-rank" v-text="String(index + 1).padStart(2, '0')"></span>
+
                         <!-- Product Item -->
                         <img
                             v-if="item.images?.length"
@@ -77,27 +79,15 @@
                 </div>
 
                 <!-- Empty Product Design -->
-                <div
-                    class="flex flex-col gap-8 p-4"
-                    v-else
-                >
-                    <div class="grid justify-center justify-items-center gap-3.5 py-2.5">
-                        <!-- Placeholder Image -->
-                        <img
-                            src="{{ bagisto_asset('images/icon-add-product.svg') }}"
-                            class="h-20 w-20 dark:mix-blend-exclusion dark:invert"
-                        >
+                <div class="ux-empty-mini ux-empty-mini--flat" v-else>
+                    <span class="ux-empty-mini__icon icon-product" aria-hidden="true"></span>
 
-                        <!-- Add Variants Information -->
-                        <div class="flex flex-col items-center">
-                            <p class="text-base font-semibold text-gray-400">
-                                @lang('admin::app.dashboard.index.add-product')
-                            </p>
+                    <div>
+                        <p class="ux-empty-mini__title">@lang('admin::app.dashboard.ux.empty-top-products')</p>
 
-                            <p class="text-gray-400">
-                                @lang('admin::app.dashboard.index.product-info')
-                            </p>
-                        </div>
+                        <p class="ux-empty-mini__text">@lang('admin::app.dashboard.ux.empty-top-products-text')</p>
+
+                        <a class="ux-empty-mini__link" href="{{ route('admin.catalog.products.index') }}">@lang('admin::app.dashboard.ux.go-catalog') →</a>
                     </div>
                 </div>
             </div>

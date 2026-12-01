@@ -4,67 +4,49 @@
         @lang("admin::app.errors.{$errorCode}.title")
     </x-slot>
 
-    <!-- Error page Information -->
-	<div class="flex h-[100vh] items-center justify-center bg-white dark:bg-gray-900">
-        <div class="flex max-w-[745px] items-center gap-5">
-            <div class="w-full">
-                @php
-                    $logoUrl = core()->getConfigData('general.design.admin_logo.logo_image') 
-                                ? Storage::url(core()->getConfigData('general.design.admin_logo.logo_image')) 
-                                : bagisto_asset('images/logo.svg');
-                @endphp
+    {{-- Same language as the store error page: outlined code, mono kicker, pill actions (admin-ux.css §7) --}}
+    <main class="ux-adm-error">
+        <div class="ux-adm-error__inner">
+            <a
+                href="{{ route('admin.dashboard.index') }}"
+                class="ux-adm-error__logo"
+                aria-label="@lang('admin::app.components.layouts.header.logo-label')"
+            >
+                <x-admin::brand-logo :height="36" />
+            </a>
 
-                <img
-                    class="mb-6 h-10"
-                    src="{{ $logoUrl }}"
-                    id="logo-image"
-                    alt="{{ config('app.name') }}"
-                />
+            <p class="ux-adm-error__code" aria-hidden="true">{{ $errorCode }}</p>
 
-				<div class="text-[38px] font-bold text-gray-800 dark:text-white">
-                    {{ $errorCode }}
-                </div>
+            <p class="ux-adm-error__kicker">Error {{ $errorCode }}</p>
 
-                <p class="mb-6 text-sm text-gray-800">
-                    @lang("admin::app.errors.{$errorCode}.description")
-                </p>
+            <h1 class="ux-adm-error__title">@lang("admin::app.errors.{$errorCode}.title")</h1>
 
-                <div class="mb-6">
-                    <div class="flex items-center gap-2.5">
-                        <a
-                            onclick="history.back()"
-                            class="text-sm font-semibold text-blue-600 transition-all hover:underline"
-                        >
-                            @lang('admin::app.errors.go-back')
-                        </a>
+            <p class="ux-adm-error__text">@lang("admin::app.errors.{$errorCode}.description")</p>
 
-                        <span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="6" height="7" viewBox="0 0 6 7" fill="none">
-                                <circle cx="3" cy="3.5" r="3" fill="#9CA3AF"/>
-                            </svg>
-                        </span>
+            <div class="ux-adm-error__actions">
+                <a
+                    href="{{ route('admin.dashboard.index') }}"
+                    class="ux-adm-error__btn ux-adm-error__btn--primary"
+                >
+                    @lang('admin::app.errors.dashboard')
+                </a>
 
-                        <a
-                            href="{{ route('admin.dashboard.index') }}"
-                            class="text-sm font-semibold text-blue-600 transition-all hover:underline"
-                        >
-                            @lang('admin::app.errors.dashboard')
-                        </a>
-                    </div>
-                </div>
-
-                <p class="text-sm text-gray-800">
-                    @lang('admin::app.errors.support', [
-                        'link'  => 'mailto:' . (core()->getAdminEmailDetails()['email'] ?? 'support@example.com'),
-                        'email' => core()->getAdminEmailDetails()['email'] ?? 'support@example.com',
-                        'class' => 'font-semibold text-blue-600 transition-all hover:underline',
-                    ])
-                </p>
+                <button
+                    type="button"
+                    class="ux-adm-error__btn"
+                    onclick="history.back()"
+                >
+                    @lang('admin::app.errors.go-back')
+                </button>
             </div>
 
-            <div class="w-full">
-                <img src="{{ bagisto_asset('images/error.svg') }}" />
-            </div>
+            <p class="ux-adm-error__support">
+                @lang('admin::app.errors.support', [
+                    'link'  => 'mailto:' . (core()->getAdminEmailDetails()['email'] ?? 'support@example.com'),
+                    'email' => core()->getAdminEmailDetails()['email'] ?? 'support@example.com',
+                    'class' => 'ux-adm-error__mail',
+                ])
+            </p>
         </div>
-	</div>
+    </main>
 </x-admin::layouts.anonymous>

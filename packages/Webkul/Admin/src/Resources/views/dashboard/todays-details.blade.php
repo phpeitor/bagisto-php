@@ -16,117 +16,15 @@
 
         <!-- Total Sales Section -->
         <template v-else>
-            <div class="box-shadow rounded">
-                <div class="flex flex-wrap gap-4 border-b bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                    <!-- Today's Sales -->
-                    <div class="flex min-w-[200px] flex-1 gap-2.5">
-                        <div class="h-[60px] max-h-[60px] w-full max-w-[60px] dark:mix-blend-exclusion dark:invert">
-                            <img
-                                src="{{ bagisto_asset('images/total-sales.svg')}}"
-                                title="@lang('admin::app.dashboard.index.today-sales')"
-                            >
-                        </div>
+            <div class="ux-kpis ux-kpis--3">
+                @include('admin::dashboard.partials.kpi', ['stat' => 'report.statistics.total_sales', 'value' => 'report.statistics.total_sales.formatted_total', 'label' => trans('admin::app.dashboard.index.today-sales'), 'icon' => 'icon-sales', 'compare' => trans('admin::app.dashboard.ux.vs-yesterday')])
 
-                        <!-- Sales Stats -->
-                        <div class="grid place-content-start gap-1">
-                            <p class="text-base font-semibold leading-none text-gray-800 dark:text-white">
-                                @{{ report.statistics.total_sales.formatted_total }}
-                            </p>
+                @include('admin::dashboard.partials.kpi', ['stat' => 'report.statistics.total_orders', 'value' => 'report.statistics.total_orders.current', 'label' => trans('admin::app.dashboard.index.today-orders'), 'icon' => 'icon-cart', 'compare' => trans('admin::app.dashboard.ux.vs-yesterday')])
 
-                            <p class="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                @lang('admin::app.dashboard.index.today-sales')
-                            </p>
+                @include('admin::dashboard.partials.kpi', ['stat' => 'report.statistics.total_customers', 'value' => 'report.statistics.total_customers.current', 'label' => trans('admin::app.dashboard.index.today-customers'), 'icon' => 'icon-customer-2', 'compare' => trans('admin::app.dashboard.ux.vs-yesterday')])
+            </div>
 
-                            <!-- Percentage Of Sales -->
-                            <div class="flex items-center gap-0.5">
-                                <span
-                                    class="text-base text-emerald-500"
-                                    :class="[report.statistics.total_sales.progress < 0 ? 'icon-down-stat text-red-500 dark:!text-red-500' : 'icon-up-stat text-emerald-500 dark:!text-emerald-500']"
-                                ></span>
-
-                                <p
-                                    class="text-xs font-semibold text-emerald-500"
-                                    :class="[report.statistics.total_sales.progress < 0 ?  'text-red-500' : 'text-emerald-500']"
-                                >
-                                    @{{ Math.abs(report.statistics.total_sales.progress.toFixed(2)) }}%
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Today's Orders -->
-                    <div class="flex min-w-[200px] flex-1 gap-2.5">
-                        <div class="h-[60px] max-h-[60px] w-full max-w-[60px] dark:mix-blend-exclusion dark:invert">
-                            <img
-                                src="{{ bagisto_asset('images/total-orders.svg')}}"
-                                title="@lang('admin::app.dashboard.index.today-orders')"
-                            >
-                        </div>
-
-                        <!-- Orders Stats -->
-                        <div class="grid place-content-start gap-1">
-                            <p class="text-base font-semibold leading-none text-gray-800 dark:text-white">
-                                @{{ report.statistics.total_orders.current }}
-                            </p>
-
-                            <p class="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                @lang('admin::app.dashboard.index.today-orders')
-                            </p>
-
-                            <!-- Orders Percentage -->
-                            <div class="flex items-center gap-0.5">
-                                <span
-                                    class="text-base text-emerald-500"
-                                    :class="[report.statistics.total_orders.progress < 0 ? 'icon-down-stat text-red-500 dark:!text-red-500' : 'icon-up-stat text-emerald-500 dark:!text-emerald-500']"
-                                ></span>
-
-                                <p
-                                    class="text-xs font-semibold text-emerald-500"
-                                    :class="[report.statistics.total_orders.progress < 0 ?  'text-red-500' : 'text-emerald-500']"
-                                >
-                                    @{{ Math.abs(report.statistics.total_orders.progress.toFixed(2)) }}%
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Today's Customers -->
-                    <div class="flex min-w-[200px] flex-1 gap-2.5">
-                        <div class="h-[60px] max-h-[60px] w-full max-w-[60px] dark:mix-blend-exclusion dark:invert">
-                            <img
-                                src="{{ bagisto_asset('images/customers.svg')}}"
-                                title="@lang('admin::app.dashboard.index.today-customers')"
-                            >
-                        </div>
-
-                        <!-- Customers Stats -->
-                        <div class="grid place-content-start gap-1">
-                            <p class="text-base font-semibold leading-none text-gray-800 dark:text-white">
-                                @{{ report.statistics.total_customers.current }}
-                            </p>
-
-                            <p class="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                @lang('admin::app.dashboard.index.today-customers')
-                            </p>
-
-                            <!-- Customers Percentage -->
-                            <div class="flex items-center gap-0.5">
-                                <span
-                                    class="text-base text-emerald-500"
-                                    :class="[report.statistics.total_customers.progress < 0 ? 'icon-down-stat text-red-500 dark:!text-red-500' : 'icon-up-stat text-emerald-500 dark:!text-emerald-500']"
-                                ></span>
-
-                                <p
-                                    class="text-xs font-semibold text-emerald-500"
-                                    :class="[report.statistics.total_customers.progress < 0 ?  'text-red-500' : 'text-emerald-500']"
-                                >
-                                    @{{ Math.abs(report.statistics.total_customers.progress.toFixed(2)) }}%
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+            <div class="ux-today-orders" v-if="report.statistics.orders.length">
                 <!-- Today Orders Details -->
                 <div 
                     v-for="order in report.statistics.orders"
@@ -206,6 +104,8 @@
                     </div>
                 </div>
             </div>
+
+            <p class="ux-empty-note" v-else>@lang('admin::app.dashboard.ux.no-orders-today')</p>
         </template>
     </script>
 
