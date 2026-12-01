@@ -1261,6 +1261,32 @@ return [
         'dear' => 'Dear :customer_name',
         'thanks' => 'If you need any kind of help please contact us at <a href=":link" style=":style">:email</a>.<br/>Thanks!',
 
+        'layout' => [
+            'hello'           => 'Hi :name,',
+            'store'           => 'Visit the store',
+            'account'         => 'My account',
+            'contact'         => 'Contact',
+            'button-fallback' => 'Button not working? Copy and paste this link into your browser:',
+            'tracking'        => 'Tracking number',
+            'kicker-order'    => 'Order #:id',
+            'kicker-invoice'  => 'Invoice #:id',
+            'kicker-account'  => 'Your account',
+            'kicker-security' => 'Security',
+            'kicker-news'     => 'Newsletter',
+            'kicker-contact'  => 'Contact form',
+            'kicker-privacy'  => 'Data privacy',
+            'kicker-complaint' => 'Complaints book',
+            'kicker-admin'    => 'Admin panel',
+            'contact-name'    => 'Name',
+            'contact-email'   => 'Email',
+            'contact-phone'   => 'Phone',
+            'contact-message' => 'Message',
+            'view-order'       => 'View my order',
+            'view-order-admin' => 'View order in the admin',
+            'view-customer'    => 'View customer',
+            'view-request'     => 'View request',
+        ],
+
         'customers' => [
             'registration' => [
                 'credentials-description' => 'Your account has been created. Your account details are below:',

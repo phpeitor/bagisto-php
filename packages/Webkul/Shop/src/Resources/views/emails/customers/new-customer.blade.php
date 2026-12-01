@@ -1,32 +1,20 @@
-@component('shop::emails.layout')
-    <div style="margin-bottom: 34px;">
-        <p style="font-weight: bold;font-size: 20px;color: #121A26;line-height: 24px;margin-bottom: 24px">
-            @lang('shop::app.emails.dear', ['customer_name' => $customer->name]), 👋
-        </p>
+@component('shop::emails.layout', ['preheader' => trans('shop::app.emails.customers.registration.greeting')])
+    @include('shop::emails.partials.heading', [
+        'kicker'   => trans('shop::app.emails.layout.kicker-account'),
+        'title'    => trans('shop::app.emails.customers.registration.greeting'),
+        'greeting' => trans('shop::app.emails.layout.hello', ['name' => $customer->name]),
+        'intro'    => e(trans('shop::app.emails.customers.registration.credentials-description')),
+    ])
 
-        <p style="font-size: 16px;color: #384860;line-height: 24px;">
-            @lang('shop::app.emails.customers.registration.greeting')
-        </p>
-    </div>
+    @include('shop::emails.partials.panel', [
+        'rows' => [
+            [trans('shop::app.emails.customers.registration.username-email'), $customer->email],
+            [trans('shop::app.emails.customers.registration.password'), $password],
+        ],
+    ])
 
-    <p style="font-size: 16px;color: #384860;line-height: 24px;">
-        @lang('shop::app.emails.customers.registration.credentials-description')
-    </p>
-
-    <p style="font-size: 16px;color: #384860;line-height: 24px;">
-        @lang('shop::app.emails.customers.registration.username-email') : <span>{{ $customer->email }}</span>
-    </p>
-
-    <p style="font-size: 16px;color: #384860;line-height: 24px;">
-        @lang('shop::app.emails.customers.registration.password') : {{ $password }}
-    </p>
-
-    <div style="display: flex;margin-bottom: 95px">
-        <a
-            href="{{ route('shop.customer.session.index') }}"
-            style="padding: 16px 45px;justify-content: center;align-items: center;gap: 10px;border-radius: 2px;background: #060C3B;color: #FFFFFF;text-decoration: none;text-transform: uppercase;font-weight: 700;"
-        >
-            @lang('shop::app.emails.customers.registration.sign-in')
-        </a>
-    </div>
+    @include('shop::emails.partials.button', [
+        'href'  => route('shop.customer.session.index'),
+        'label' => trans('shop::app.emails.customers.registration.sign-in'),
+    ])
 @endcomponent
