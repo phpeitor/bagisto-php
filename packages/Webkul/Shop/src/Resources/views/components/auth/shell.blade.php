@@ -1,8 +1,8 @@
 {{--
-    Shared shell for the customer sign-in / sign-up pages: animated brand panel
+    Shared shell for the customer sign-in / sign-up / forgot-password pages: animated brand panel
     on the left (hidden on small screens) and the form card on the right.
 
-    Usage: <x-shop::auth.shell mode="login|register"> ...form... </x-shop::auth.shell>
+    Usage: <x-shop::auth.shell mode="login|register|forgot"> ...form... </x-shop::auth.shell>
 
     All styles are plain CSS scoped under .auth-* (no new Tailwind classes, so
     the theme doesn't need to be rebuilt). Motion respects prefers-reduced-motion.
@@ -24,6 +24,12 @@
     $terminalLines = is_array($lines = trans($prefix.'.terminal')) ? $lines : [];
 
     $benefits = is_array($items = trans($prefix.'.benefits')) ? $items : [];
+
+    // trans() doesn't replace placeholders inside lists: fill :minutes (link lifetime) here.
+    $benefits = array_map(
+        fn ($item) => str_replace(':minutes', (string) config('auth.passwords.customers.expire', 60), $item),
+        $benefits
+    );
 @endphp
 
 <div

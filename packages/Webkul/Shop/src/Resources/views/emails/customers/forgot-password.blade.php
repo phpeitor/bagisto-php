@@ -8,7 +8,7 @@
     ])
 
     @include('shop::emails.partials.button', [
-        'href'  => route('shop.customers.reset_password.create', $token),
+        'href'  => route('shop.customers.reset_password.create', array_filter(['token' => $token, 'email' => $email ?? null])),
         'label' => trans('shop::app.emails.customers.forgot-password.reset-password'),
         'fallback' => true,
     ])

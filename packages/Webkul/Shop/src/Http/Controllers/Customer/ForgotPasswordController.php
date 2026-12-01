@@ -32,6 +32,9 @@ class ForgotPasswordController extends Controller
     {
         $request->validated();
 
+        // The view shows this address on the "check your email" screen.
+        session()->flash('forgot_email', $request->input('email'));
+
         try {
             $response = $this->broker()->sendResetLink($request->only(['email']));
 
