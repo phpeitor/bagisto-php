@@ -1965,6 +1965,41 @@
         document.querySelectorAll('img[data-src*="' + HELMET_IMG + '"], img[src*="' + HELMET_IMG + '"]').forEach(buildHelmet);
     }
 
+    /* ---------- Coupon in the top-bar offer: click copies the code ---------- */
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+
+        var area = document.createElement('textarea');
+
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(area);
+        area.select();
+
+        try { document.execCommand('copy'); } catch (e) { /* the code stays visible anyway */ }
+
+        area.remove();
+
+        return Promise.resolve();
+    }
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('[data-ux-coupon]');
+
+        if (! button) {
+            return;
+        }
+
+        copyText(button.dataset.uxCoupon).then(function () {
+            button.classList.add('is-copied');
+            clearTimeout(button._copied);
+            button._copied = setTimeout(function () { button.classList.remove('is-copied'); }, 1600);
+        });
+    });
+
     window.addEventListener('load', function () {
         // Vue mounts on "load" too; give it a moment to replace the DOM.
         setTimeout(function () {

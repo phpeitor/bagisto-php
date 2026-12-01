@@ -2613,3 +2613,57 @@ input:checked ~ .ux-co-option { border-color: var(--ux-ink) !important; box-shad
     .ux-hero__seg { position: relative; }
     .ux-hero__seg::after { content: ""; position: absolute; inset: -12px 0; }
 }
+
+/* =====================================================================
+ * Top-bar offer with coupon (components/layouts/header/offer.blade.php).
+ * The code is a dashed "ticket" button: click copies it (phpeitor-ux.js).
+ * ===================================================================== */
+.ux-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0; text-align: center; }
+.ux-offer__text { color: var(--ux-body); }
+
+.ux-offer__coupon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border: 1px dashed var(--ux-accent);
+    border-radius: 6px;
+    font: 600 11.5px/1.2 var(--ux-mono);
+    letter-spacing: .08em;
+    color: var(--ux-accent);
+    background: rgba(245, 78, 0, .07);
+    cursor: pointer;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.ux-offer__coupon:hover { background: rgba(245, 78, 0, .14); }
+.ux-offer__coupon:active { transform: scale(.97); }
+.ux-offer__coupon:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+.ux-offer__coupon svg { width: 12px; height: 12px; }
+
+/* "¡Copiado!" bubble */
+.ux-offer__coupon::after {
+    content: attr(data-copied);
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    z-index: 30;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font: 500 11px/1 var(--ux-sans);
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: #FFF;
+    background: var(--ux-ink);
+    opacity: 0;
+    transform: translate(-50%, -4px);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.ux-offer__coupon.is-copied::after { opacity: 1; transform: translate(-50%, 0); }
+.ux-offer__link { text-decoration: underline; text-underline-offset: 2px; color: var(--ux-ink); }
+
+/* Phones: thin strip above the mobile header */
+.ux-offer--strip { padding: 8px 14px; font-size: 12px; border-bottom: 1px solid var(--ux-line); background: var(--ux-canvas-soft); }

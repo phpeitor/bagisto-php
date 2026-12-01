@@ -96,6 +96,14 @@ return [
                 'name' => 'redirection_link',
                 'title' => 'admin::app.configuration.index.general.content.header-offer.redirection-link',
                 'type' => 'text',
+            ], [
+                // Shown in the top bar with a "copy" button; must match a coupon of a
+                // cart rule (Marketing > Promotions > Cart Rules) to give the discount.
+                'name' => 'coupon_code',
+                'title' => 'admin::app.configuration.index.general.content.header-offer.coupon-code',
+                'info' => 'admin::app.configuration.index.general.content.header-offer.coupon-code-info',
+                'type' => 'text',
+                'validation' => 'max:30',
             ],
         ],
     ], [

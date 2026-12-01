@@ -3801,6 +3801,8 @@ return [
                         'offer-title' => 'Título de la Oferta',
                         'redirection-title' => 'Título de Redirección',
                         'redirection-link' => 'Enlace de Redirección',
+                        'coupon-code' => 'Código de cupón',
+                        'coupon-code-info' => 'Se muestra en la barra superior con un botón para copiarlo. Debe existir como cupón de una regla de carrito (Marketing › Promociones › Reglas del carrito) para que descuente.',
                     ],
 
                     'copyright-content' => [

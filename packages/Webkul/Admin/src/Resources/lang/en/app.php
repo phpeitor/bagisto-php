@@ -3801,6 +3801,8 @@ return [
                         'offer-title' => 'Offer Title',
                         'redirection-title' => 'Redirection Title',
                         'redirection-link' => 'Redirection Link',
+                        'coupon-code' => 'Coupon code',
+                        'coupon-code-info' => 'Shown in the top bar with a copy button. It must exist as a coupon of a cart rule (Marketing › Promotions › Cart Rules) to give the discount.',
                     ],
 
                     'copyright-content' => [

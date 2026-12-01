@@ -1566,6 +1566,12 @@ return [
     ],
 
     'ux' => [
+        'offer' => [
+            'coupon' => 'Coupon',
+            'copy'   => 'Copy coupon',
+            'copied' => 'Copied!',
+        ],
+
         'tax-id' => [
             'label-pe'    => 'RUC, DNI or CE (optional)',
             'placeholder' => 'E.g. 20123456789 · 45678912 · 001234567',
