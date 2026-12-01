@@ -1,23 +1,15 @@
 {{--
     Sad elephant on the kart (403 / 404), shared by the store and admin error pages.
     404: public/media/errores/fallo.* — loop cut from 404.mp4 (7.0-9.3 s: calm → sad with red X → calm).
-    403: public/media/errores/normal.webp — still frame of the calm elephant (1.0 s of 404.mp4).
+    403: public/media/errores/normal.* — calm elephant, 0.0-2.0 s of 404.mp4 played forward and back.
     Same look as the static nginx pages in public/errores/.
 --}}
 <figure class="ux-kart ux-kart--{{ $errorCode }}">
-    @if ($errorCode === 403)
-        {{-- 403: calm elephant, still frame (1.0 s of 404.mp4) --}}
-        <img
-            class="ux-kart__video"
-            src="{{ asset('media/errores/normal.webp') }}"
-            alt=""
-            width="600"
-            height="600"
-        >
-    @else
+    @php($uxClip = $errorCode === 403 ? 'normal' : 'fallo')
+
     <video
         class="ux-kart__video"
-        poster="{{ asset('media/errores/fallo.webp') }}"
+        poster="{{ asset('media/errores/'.$uxClip.'.webp') }}"
         autoplay
         muted
         loop
@@ -26,10 +18,9 @@
         aria-hidden="true"
         tabindex="-1"
     >
-        <source src="{{ asset('media/errores/fallo.webm') }}" type="video/webm">
-        <source src="{{ asset('media/errores/fallo.mp4') }}" type="video/mp4">
+        <source src="{{ asset('media/errores/'.$uxClip.'.webm') }}" type="video/webm">
+        <source src="{{ asset('media/errores/'.$uxClip.'.mp4') }}" type="video/mp4">
     </video>
-    @endif
 
     <figcaption class="ux-kart__tag">
         <span class="ux-kart__dot" aria-hidden="true"></span>
