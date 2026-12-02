@@ -27,17 +27,18 @@ class AddressRequest extends FormRequest
     public function rules()
     {
         return [
-            'company_name' => ['nullable'],
-            'first_name' => ['required'],
-            'last_name' => ['required'],
+            'company_name' => ['nullable', 'string', 'max:120'],
+            'first_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\'.\-]+$/u'],
+            'last_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\'.\-]+$/u'],
             'address' => ['required', 'array', 'min:1'],
+            'address.*' => ['nullable', 'string', 'max:160'],
             'country' => core()->isCountryRequired() ? ['required'] : ['nullable'],
             'state' => core()->isStateRequired() ? ['required'] : ['nullable'],
-            'city' => ['required', 'string'],
+            'city' => ['required', 'string', 'max:80'],
             'postcode' => core()->isPostCodeRequired() ? ['required', new PostCode] : [new PostCode],
             'phone' => ['required', new PhoneNumber],
             'vat_id' => [(new VatIdRule)->setCountry($this->input('country'))],
-            'email' => ['required'],
+            'email' => ['required', 'email:rfc,filter', 'max:120'],
         ];
     }
 

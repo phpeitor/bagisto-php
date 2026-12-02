@@ -26,6 +26,9 @@
     <x-shop::auth.shell
         mode="login"
         :success-redirect="$successRedirect ?? null"
+        :success-provider="$successProvider ?? null"
+        :success-avatar="$successAvatar ?? null"
+        :success-customer="$successCustomer ?? null"
     >
         <h1 data-ux-kicker="@lang('shop::app.ux.auth.kicker-login')">@lang('shop::app.customers.login-form.page-title')</h1>
 
@@ -120,14 +123,14 @@
                         role="alert"
                         aria-live="assertive"
                         data-auth-error
-                        hidden
+                        @if (! session('customer_login_social_error')) hidden @endif
                     >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10"/>
                             <path d="M12 8v4M12 16h.01"/>
                         </svg>
 
-                        <span data-text></span>
+                        <span data-text>{{ session('customer_login_social_error') ? trans('shop::app.customers.auth.social.error', ['provider' => trans('shop::app.customers.auth.social.providers.'.session('customer_login_social_error'))]) : '' }}</span>
                     </p>
 
                     <!-- Submit Button -->

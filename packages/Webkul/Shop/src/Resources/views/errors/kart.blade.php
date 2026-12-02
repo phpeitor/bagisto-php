@@ -3,9 +3,14 @@
     404: public/media/errores/fallo.* — loop cut from 404.mp4 (7.0-9.3 s: calm → sad with red X → calm).
     403: public/media/errores/normal.* — calm elephant, 0.0-2.0 s of 404.mp4 played forward and back.
     Same look as the static nginx pages in public/errores/.
+    Also used outside errors (empty cart): pass 'clip' => 'normal' and 'tag' => '…'.
 --}}
-<figure class="ux-kart ux-kart--{{ $errorCode }}">
-    @php($uxClip = $errorCode === 403 ? 'normal' : 'fallo')
+@php
+    $errorCode = $errorCode ?? null;
+    $uxClip = $clip ?? ($errorCode === 403 ? 'normal' : 'fallo');
+@endphp
+
+<figure class="ux-kart ux-kart--{{ $errorCode ?? $uxClip }}">
 
     <video
         class="ux-kart__video"
@@ -24,7 +29,11 @@
 
     <figcaption class="ux-kart__tag">
         <span class="ux-kart__dot" aria-hidden="true"></span>
-        {{ $errorCode }} · @lang('shop::app.ux.error.kart-' . $errorCode)
+        @if (isset($tag))
+            {{ $tag }}
+        @else
+            {{ $errorCode }} · @lang('shop::app.ux.error.kart-' . $errorCode)
+        @endif
     </figcaption>
 </figure>
 
@@ -43,7 +52,10 @@
             animation: ux-kart-in .5s cubic-bezier(.22, 1, .36, 1) both;
         }
 
-        .ux-kart--403 { background-image: url("{{ asset('media/errores/normal.webp') }}"); }
+        .ux-kart--403,
+        .ux-kart--normal { background-image: url("{{ asset('media/errores/normal.webp') }}"); }
+
+        .ux-kart--normal .ux-kart__dot { background: #F54E00; }
 
         .ux-kart__video { display: block; width: 100%; height: 100%; object-fit: cover; }
 

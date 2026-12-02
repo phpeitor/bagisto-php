@@ -156,51 +156,6 @@
 
                 {!! view_render_event('bagisto.shop.customers.account.addresses.edit_form_controls.vat_id.after', ['address' => $address]) !!}
 
-                @php
-                    $addresses = explode(PHP_EOL, $address->address);
-                @endphp
-
-                <!-- Street Address -->
-                <x-shop::form.control-group>
-                    <x-shop::form.control-group.label class="required">
-                        @lang('shop::app.customers.account.addresses.edit.street-address')
-                    </x-shop::form.control-group.label>
-
-                    <x-shop::form.control-group.control
-                        type="text"
-                        name="address[]"
-                        :value="collect(old('address'))->first() ?? $addresses[0]"
-                        rules="required|address"
-                        :label="trans('shop::app.customers.account.addresses.edit.street-address')"
-                        :placeholder="trans('shop::app.customers.account.addresses.edit.street-address')"
-                    />
-
-                    <x-shop::form.control-group.error control-name="address[]" />
-                </x-shop::form.control-group>
-
-                @if (
-                    core()->getConfigData('customer.address.information.street_lines')
-                    && core()->getConfigData('customer.address.information.street_lines') > 1
-                )
-                    @for ($i = 1; $i < core()->getConfigData('customer.address.information.street_lines'); $i++)
-                        <x-shop::form.control-group.control
-                            type="text"
-                            name="address[{{ $i }}]"
-                            :value="old('address[{{$i}}]', $addresses[$i] ?? '')"
-                            rules="address"
-                            :label="trans('shop::app.customers.account.addresses.edit.street-address')"
-                            :placeholder="trans('shop::app.customers.account.addresses.edit.street-address')"
-                        />
-
-                        <x-shop::form.control-group.error
-                            class="mb-2"
-                            name="address[{{ $i }}]"
-                        />
-                    @endfor
-                @endif
-
-                {!! view_render_event('bagisto.shop.customers.account.addresses.edit_form_controls.street-addres.after', ['address' => $address]) !!}
-
                 <!-- Country Name -->
                 <x-shop::form.control-group>
                     <x-shop::form.control-group.label class="{{ core()->isCountryRequired() ? 'required' : '' }}">
@@ -209,6 +164,7 @@
 
                     <x-shop::form.control-group.control
                         type="select"
+                        data-combo
                         name="country"
                         rules="{{ core()->isStateRequired() ? 'required' : '' }}"
                         v-model="addressData.country"
@@ -238,6 +194,7 @@
                     <template v-if="haveStates()">
                         <x-shop::form.control-group.control
                             type="select"
+                            data-combo
                             name="state"
                             id="state"
                             rules="{{ core()->isStateRequired() ? 'required' : '' }}"
@@ -307,6 +264,51 @@
                 </x-shop::form.control-group>
 
                 {!! view_render_event('bagisto.shop.customers.account.addresses.edit_form_controls.postcode.after', ['address' => $address]) !!}
+
+                @php
+                    $addresses = explode(PHP_EOL, $address->address);
+                @endphp
+
+                <!-- Street Address -->
+                <x-shop::form.control-group>
+                    <x-shop::form.control-group.label class="required">
+                        @lang('shop::app.customers.account.addresses.edit.street-address')
+                    </x-shop::form.control-group.label>
+
+                    <x-shop::form.control-group.control
+                        type="text"
+                        name="address[]"
+                        :value="collect(old('address'))->first() ?? $addresses[0]"
+                        rules="required|address"
+                        :label="trans('shop::app.customers.account.addresses.edit.street-address')"
+                        :placeholder="trans('shop::app.customers.account.addresses.edit.street-address')"
+                    />
+
+                    <x-shop::form.control-group.error control-name="address[]" />
+                </x-shop::form.control-group>
+
+                @if (
+                    core()->getConfigData('customer.address.information.street_lines')
+                    && core()->getConfigData('customer.address.information.street_lines') > 1
+                )
+                    @for ($i = 1; $i < core()->getConfigData('customer.address.information.street_lines'); $i++)
+                        <x-shop::form.control-group.control
+                            type="text"
+                            name="address[{{ $i }}]"
+                            :value="old('address[{{$i}}]', $addresses[$i] ?? '')"
+                            rules="address"
+                            :label="trans('shop::app.customers.account.addresses.edit.street-address')"
+                            :placeholder="trans('shop::app.customers.account.addresses.edit.street-address')"
+                        />
+
+                        <x-shop::form.control-group.error
+                            class="mb-2"
+                            name="address[{{ $i }}]"
+                        />
+                    @endfor
+                @endif
+
+                {!! view_render_event('bagisto.shop.customers.account.addresses.edit_form_controls.street-addres.after', ['address' => $address]) !!}
 
                 <x-shop::form.control-group>
                     <x-shop::form.control-group.label class="required">

@@ -47,9 +47,9 @@ class ForgetPasswordController extends Controller
     /**
      * Send the reset link.
      *
-     * The answer is the same whether the email belongs to an admin or not, and
-     * whether the broker throttled it (60 s per address), so the form cannot be
-     * used to find out which admin emails exist.
+     * An email that is not an admin is rejected with a validation error (the broker
+     * looks it up first, so nothing is created or sent for it). The per-IP limit
+     * keeps the form from being used to test many addresses.
      *
      * @return Response
      */
@@ -82,6 +82,11 @@ class ForgetPasswordController extends Controller
             return $this->failed(trans('admin::app.users.forget-password.create.send-failed'), 500);
         }
 
+        if ($status === Password::INVALID_USER) {
+            return $this->failed(trans('admin::app.users.forget-password.create.not-found'), 422, 'email');
+        }
+
+        // RESET_THROTTLED: a link already went out < 60 s ago; show the same "check your email".
         if ($status !== Password::RESET_LINK_SENT) {
             Log::info('Admin password reset not sent.', ['email' => $email, 'status' => $status]);
         }
@@ -100,15 +105,24 @@ class ForgetPasswordController extends Controller
     /**
      * Error answer for the AJAX form or the classic POST.
      */
-    protected function failed(string $message, int $status)
+    protected function failed(string $message, int $status, ?string $field = null)
     {
         if (request()->expectsJson()) {
-            return new JsonResponse(['message' => $message], $status);
+            return new JsonResponse(array_filter([
+                'message' => $message,
+                'errors'  => $field ? [$field => [$message]] : null,
+            ]), $status);
+        }
+
+        $back = redirect()->route('admin.forget_password.create')->withInput(request(['email']));
+
+        if ($field) {
+            return $back->withErrors([$field => $message]);
         }
 
         session()->flash('error', $message);
 
-        return redirect()->route('admin.forget_password.create')->withInput(request(['email']));
+        return $back;
     }
 
     /**

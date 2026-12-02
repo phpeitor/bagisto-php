@@ -1,60 +1,79 @@
+{{--
+    Customer account side menu. Styles: public/ux/cuenta-ux.css (.ac-nav*).
+--}}
 @php
     $customer = auth()->guard('customer')->user();
+
+    $acInitials = mb_strtoupper(mb_substr((string) $customer->first_name, 0, 1).mb_substr((string) $customer->last_name, 0, 1));
 @endphp
 
-<div class="panel-side journal-scroll grid max-h-[1320px] min-w-[342px] max-w-[380px] grid-cols-[1fr] gap-8 overflow-y-auto overflow-x-hidden max-xl:min-w-[270px] max-md:max-w-full max-md:gap-5">
-    <!-- Account Profile Hero Section -->
-    <div class="grid grid-cols-[auto_1fr] items-center gap-4 rounded-xl border border-zinc-200 px-5 py-[25px] max-md:py-2.5">
-        <div class="">
+<nav
+    class="ac-nav"
+    aria-label="@lang('shop::app.ux.account.menu')"
+>
+    <!-- Who is signed in -->
+    <a
+        href="{{ route('shop.customers.account.index') }}"
+        class="ac-nav__me"
+        v-pre
+    >
+        @if ($customer->image_url)
             <img
-                src="{{ $customer->image_url ??  bagisto_asset('images/user-placeholder.png') }}"
-                class="h-[60px] w-[60px] rounded-full"
-                alt="Profile Image"
+                src="{{ $customer->image_url }}"
+                class="ac-nav__avatar"
+                alt=""
             >
-        </div>
+        @else
+            <span class="ac-nav__avatar ac-nav__avatar--initials" aria-hidden="true">{{ $acInitials ?: '·' }}</span>
+        @endif
 
-        <div 
-            class="flex flex-col justify-between"
-            v-pre
-        >
-            <p class="text-2xl break-all font-mediums max-md:text-xl"> 
-                Hello! {{ $customer->first_name }}
-            </p>
+        <span class="ac-nav__who">
+            <span class="ac-nav__hello">@lang('shop::app.ux.account.hello', ['name' => $customer->first_name])</span>
+            <span class="ac-nav__email">{{ $customer->email }}</span>
+        </span>
+    </a>
 
-            <p class="no-underline max-md:text-md: text-zinc-500">
-                {{ $customer->email }}
-            </p>
-        </div>
-    </div>
-
-    <!-- Account Navigation Menus -->
+    <!-- Menu -->
     @foreach (menu()->getItems('customer') as $menuItem)
-        <div>
-            <!-- Account Navigation Toggler -->
-            <div class="select-none pb-5 max-md:pb-1.5">
-                <p class="text-xl font-medium max-md:text-lg">
-                    {{ $menuItem->getName() }}
-                </p>
-            </div>
+        <div class="ac-nav__group">
+            <p class="ac-nav__title">{{ $menuItem->getName() }}</p>
 
-            <!-- Account Navigation Content -->
             @if ($menuItem->haveChildren())
-                <div class="grid rounded-md border border-b border-l-[1px] border-r border-t-0 border-zinc-200 max-md:border-none">
+                <ul class="ac-nav__list">
                     @foreach ($menuItem->getChildren() as $subMenuItem)
-                        <a href="{{ $subMenuItem->getUrl() }}">
-                            <div class="flex justify-between px-6 py-5 border-t border-zinc-200 hover:bg-zinc-100 cursor-pointer max-md:p-4 max-md:border-0 max-md:py-3 max-md:px-0 {{ $subMenuItem->isActive() ? 'bg-zinc-100' : '' }}">
-                                <p class="flex items-center text-lg font-medium gap-x-4 max-sm:text-base">
-                                    <span class="{{ $subMenuItem->getIcon() }} text-2xl"></span>
+                        <li>
+                            <a
+                                href="{{ $subMenuItem->getUrl() }}"
+                                class="ac-nav__link {{ $subMenuItem->isActive() ? 'is-active' : '' }}"
+                                @if ($subMenuItem->isActive()) aria-current="page" @endif
+                            >
+                                <span class="{{ $subMenuItem->getIcon() }} ac-nav__icon" aria-hidden="true"></span>
 
-                                    {{ $subMenuItem->getName() }}
-                                </p>
+                                <span class="ac-nav__label">{{ $subMenuItem->getName() }}</span>
 
-                                <span class="text-2xl icon-arrow-right rtl:icon-arrow-left"></span>
-                            </div>
-                        </a>
+                                <span class="icon-arrow-right rtl:icon-arrow-left ac-nav__chev" aria-hidden="true"></span>
+                            </a>
+                        </li>
                     @endforeach
-                </div>
+                </ul>
             @endif
         </div>
     @endforeach
-</div>
+
+    <!-- Sign out -->
+    <x-shop::form
+        method="DELETE"
+        action="{{ route('shop.customer.session.destroy') }}"
+        id="acLogout"
+    />
+
+    <a
+        class="ac-nav__logout"
+        href="{{ route('shop.customer.session.destroy') }}"
+        onclick="event.preventDefault(); document.getElementById('acLogout').submit();"
+    >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg>
+
+        @lang('shop::app.components.layouts.header.desktop.bottom.logout')
+    </a>
+</nav>

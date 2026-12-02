@@ -13,6 +13,7 @@ use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Models\CartItem;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Rule\Helpers\Validator;
+use Webkul\Sales\Models\Order;
 
 class CartRule
 {
@@ -139,6 +140,15 @@ class CartRule
                 $coupon
                 && $coupon->code === $this->cart->coupon_code
             ) {
+                // Welcome coupon of the top bar: logged-in customers without orders only.
+                // Checked on every totals run, so it also holds at checkout and order time.
+                if (
+                    $this->isFirstOrderCoupon($coupon->code)
+                    && ! $this->isFirstOrder($this->cart->customer_id)
+                ) {
+                    return false;
+                }
+
                 if (
                     $coupon->usage_limit
                     && $coupon->times_used >= $coupon->usage_limit
@@ -492,6 +502,35 @@ class CartRule
     /**
      * Check if coupon code is applied or not
      */
+    /**
+     * Is this the top-bar coupon marked "first order only"
+     * (Configuration › General › Content › Header offer)?
+     */
+    public function isFirstOrderCoupon(?string $code): bool
+    {
+        $offerCode = trim((string) core()->getConfigData('general.content.header_offer.coupon_code'));
+
+        return $code
+            && $offerCode !== ''
+            && strcasecmp($offerCode, trim($code)) === 0
+            && (bool) core()->getConfigData('general.content.header_offer.coupon_first_order');
+    }
+
+    /**
+     * A logged-in customer with no orders yet (canceled ones don't count).
+     */
+    public function isFirstOrder($customerId): bool
+    {
+        if (! $customerId) {
+            return false;
+        }
+
+        return ! Order::query()
+            ->where('customer_id', $customerId)
+            ->where('status', '!=', Order::STATUS_CANCELED)
+            ->exists();
+    }
+
     public function checkCouponCode(): bool
     {
         if (! $this->cart->coupon_code) {

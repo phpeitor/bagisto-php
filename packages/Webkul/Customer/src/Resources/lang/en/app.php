@@ -9,6 +9,7 @@ return [
 
         'vat-id' => [
             'invalid-format' => 'Invalid Vat Format',
+            'invalid-pe'     => 'Enter a valid RUC (11 digits), DNI (8 digits) or foreigner ID card (9 to 12 characters).',
         ],
     ],
 ];

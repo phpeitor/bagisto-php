@@ -113,9 +113,16 @@ class Price extends AbstractIndexer
                 })
                 ->leftJoin('catalog_rule_product_prices', 'products.id', '=', 'catalog_rule_product_prices.product_id')
                 ->where(function ($query) {
-                    return $query->orWhere('special_price_from_pav.date_value', Carbon::now()->format('Y-m-d'))
-                        ->orWhere('special_price_to_pav.date_value', Carbon::now()->subDays(1)->format('Y-m-d'))
-                        ->orWhere('catalog_rule_product_prices.rule_date', Carbon::now()->subDays(1)->format('Y-m-d'));
+                    // A 7-day window instead of "exactly today / yesterday": if the scheduler
+                    // misses a night (server down, cron not installed yet), the next run still
+                    // starts/ends those special prices instead of leaving a stale price.
+                    $today = Carbon::now()->format('Y-m-d');
+                    $yesterday = Carbon::now()->subDays(1)->format('Y-m-d');
+                    $weekAgo = Carbon::now()->subDays(7)->format('Y-m-d');
+
+                    return $query->orWhereBetween('special_price_from_pav.date_value', [$weekAgo, $today])
+                        ->orWhereBetween('special_price_to_pav.date_value', [$weekAgo, $yesterday])
+                        ->orWhereBetween('catalog_rule_product_prices.rule_date', [$weekAgo, $yesterday]);
                 })
                 ->cursorPaginate($this->batchSize);
 

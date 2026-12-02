@@ -193,21 +193,11 @@
                         </div>
                     @else
                         <!-- Review Empty Page -->
-                        <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                            <img
-                                class="max-md:h-[100px] max-md:w-[100px]"
-                                src="{{ bagisto_asset('images/review.png') }}"
-                                alt="Empty Review"
-                                title=""
-                            >
-
-                            <p
-                                class="text-xl max-md:text-sm"
-                                role="heading"
-                            >
-                                @lang('shop::app.customers.account.reviews.empty-review')
-                            </p>
-                        </div>
+                        @include('shop::customers.account.partials.empty', [
+                            'icon'  => 'star',
+                            'title' => trans('shop::app.customers.account.reviews.empty-review'),
+                            'text'  => trans('shop::app.ux.account.empty-reviews-text'),
+                        ])
                     @endif
                 </template>
 

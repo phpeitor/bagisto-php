@@ -126,7 +126,7 @@
                                 type="password"
                                 id="password"
                                 name="password"
-                                rules="required|min:6"
+                                rules="required|strong_password"
                                 :value="old('password')"
                                 :label="trans('shop::app.customers.signup-form.password')"
                                 :placeholder="trans('shop::app.customers.signup-form.password')"
@@ -142,6 +142,8 @@
                         </div>
 
                         @include('shop::customers.partials.caps-hint', ['target' => 'password'])
+
+                        @include('shop::customers.partials.password-rule')
 
                         <!-- Strength meter -->
                         <div

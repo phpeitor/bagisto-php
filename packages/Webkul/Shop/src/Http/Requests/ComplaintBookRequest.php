@@ -32,13 +32,13 @@ class ComplaintBookRequest extends FormRequest
             'first_name' => 'required|string|max:191',
             'address' => 'required|string|max:191',
             'phone' => new PhoneNumber,
-            'email' => 'required|email',
+            'email' => ['required', 'email:rfc,filter', 'max:120'],
             'good_type' => 'required|in:producto,servicio',
             'good_description' => 'required|string|max:191',
             'claimed_amount' => 'nullable|numeric|min:0',
             'type' => 'required|in:reclamo,queja',
-            'detail' => 'required|string',
-            'request' => 'required|string',
+            'detail' => 'required|string|max:3000',
+            'request' => 'required|string|max:3000',
             'accept_privacy' => 'accepted',
         ]);
     }

@@ -62,11 +62,11 @@ class ReviewController extends APIController
     public function store(int $id): JsonResource
     {
         $this->validate(request(), [
-            'title' => 'required',
-            'comment' => 'required',
-            'rating' => 'required|numeric|min:1|max:5',
-            'attachments' => 'array',
-            'attachments.*' => 'file|mimetypes:image/*,video/*',
+            'title' => 'required|string|max:100',
+            'comment' => 'required|string|max:1000',
+            'rating' => 'required|integer|min:1|max:5',
+            'attachments' => 'array|max:5',
+            'attachments.*' => 'file|mimetypes:image/*,video/*|max:5120',
         ]);
 
         $data = array_merge(request()->only([

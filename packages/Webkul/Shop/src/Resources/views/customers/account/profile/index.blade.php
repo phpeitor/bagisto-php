@@ -130,7 +130,7 @@
             <x-shop::form action="{{ route('shop.customers.account.profile.destroy') }}">
                 <x-shop::modal>
                     <x-slot:toggle>
-                        <div class="py-3 primary-button rounded-2xl px-11 max-md:hidden max-md:rounded-lg">
+                        <div class="ac-danger max-md:hidden">
                             @lang('shop::app.customers.account.profile.index.delete-profile')
                         </div>
 

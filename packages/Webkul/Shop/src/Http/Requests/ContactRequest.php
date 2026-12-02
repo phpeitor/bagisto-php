@@ -26,10 +26,10 @@ class ContactRequest extends FormRequest
     public function rules()
     {
         return Captcha::getValidations([
-            'name' => 'string|required',
-            'email' => 'string|required',
-            'contact' => new PhoneNumber,
-            'message' => 'required',
+            'name' => ['required', 'string', 'max:80'],
+            'email' => ['required', 'email:rfc,filter', 'max:120'],
+            'contact' => ['nullable', 'max:20', new PhoneNumber],
+            'message' => ['required', 'string', 'min:10', 'max:2000'],
         ]);
     }
 

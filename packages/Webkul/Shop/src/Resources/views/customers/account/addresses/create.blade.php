@@ -144,26 +144,6 @@
 
                     {!! view_render_event('bagisto.shop.customers.account.addresses.create_form_controls.vat_id.after') !!}
 
-                    <!-- Street Address -->
-                    <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required">
-                            @lang('shop::app.customers.account.addresses.create.street-address')
-                        </x-shop::form.control-group.label>
-
-                        <x-shop::form.control-group.control
-                            type="text"
-                            name="address[]"
-                            rules="required|address"
-                            :value="collect(old('address'))->first()"
-                            :label="trans('shop::app.customers.account.addresses.create.street-address')"
-                            :placeholder="trans('shop::app.customers.account.addresses.create.street-address')"
-                        />
-
-                        <x-shop::form.control-group.error control-name="address[]" />
-                    </x-shop::form.control-group>
-
-                    {!! view_render_event('bagisto.shop.customers.account.addresses.create_form_controls.street_address.after') !!}
-
                     @if (
                         core()->getConfigData('customer.address.information.street_lines')
                         && core()->getConfigData('customer.address.information.street_lines') > 1
@@ -195,6 +175,7 @@
             
                         <x-shop::form.control-group.control
                             type="select"
+                            data-combo
                             name="country"
                             rules="{{ core()->isCountryRequired() ? 'required' : '' }}"
                             v-model="country"
@@ -222,6 +203,7 @@
                         <template v-if="haveStates()">
                             <x-shop::form.control-group.control
                                 type="select"
+                                data-combo
                                 id="state"
                                 name="state"
                                 rules="{{ core()->isStateRequired() ? 'required' : '' }}"
@@ -293,6 +275,26 @@
                     </x-shop::form.control-group>
 
                     {!! view_render_event('bagisto.shop.customers.account.addresses.create_form_controls.postcode.after') !!}
+
+                    <!-- Street Address -->
+                    <x-shop::form.control-group>
+                        <x-shop::form.control-group.label class="required">
+                            @lang('shop::app.customers.account.addresses.create.street-address')
+                        </x-shop::form.control-group.label>
+
+                        <x-shop::form.control-group.control
+                            type="text"
+                            name="address[]"
+                            rules="required|address"
+                            :value="collect(old('address'))->first()"
+                            :label="trans('shop::app.customers.account.addresses.create.street-address')"
+                            :placeholder="trans('shop::app.customers.account.addresses.create.street-address')"
+                        />
+
+                        <x-shop::form.control-group.error control-name="address[]" />
+                    </x-shop::form.control-group>
+
+                    {!! view_render_event('bagisto.shop.customers.account.addresses.create_form_controls.street_address.after') !!}
 
                     <!-- Contact -->
                     <x-shop::form.control-group>

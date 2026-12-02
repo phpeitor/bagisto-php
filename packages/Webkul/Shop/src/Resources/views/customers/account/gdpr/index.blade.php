@@ -7,7 +7,7 @@
     <!-- Breadcrumbs -->
     @if ((core()->getConfigData('general.general.breadcrumbs.shop')))
         @section('breadcrumbs')
-            <x-shop::breadcrumbs name="addresses" />
+            <x-shop::breadcrumbs name="gdpr" />
         @endSection
     @endif
 

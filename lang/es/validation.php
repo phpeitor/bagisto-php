@@ -189,6 +189,13 @@ return [
         'attribute-name' => [
             'rule-name' => 'mensaje personalizado',
         ],
+
+        // Names: letters (with accents), spaces, apostrophe, dot or hyphen. Also inside
+        // billing.* / shipping.* of the checkout.
+        'first_name'   => ['regex' => 'El nombre solo puede tener letras, espacios, apóstrofo, punto o guion.'],
+        'last_name'    => ['regex' => 'El apellido solo puede tener letras, espacios, apóstrofo, punto o guion.'],
+        '*.first_name' => ['regex' => 'El nombre solo puede tener letras, espacios, apóstrofo, punto o guion.'],
+        '*.last_name'  => ['regex' => 'El apellido solo puede tener letras, espacios, apóstrofo, punto o guion.'],
     ],
 
     /*
@@ -202,6 +209,20 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'password'                  => 'contraseña',
+        'password_confirmation'     => 'confirmación de contraseña',
+        'new_password'              => 'nueva contraseña',
+        'new_password_confirmation' => 'confirmación de la nueva contraseña',
+        'current_password'          => 'contraseña actual',
+        'email'                     => 'correo',
+        'first_name'                => 'nombre',
+        'last_name'                 => 'apellido',
+        'name'                      => 'nombre',
+        'phone'                     => 'teléfono',
+        'message'                   => 'mensaje',
+        'title'                     => 'título',
+        'comment'                   => 'comentario',
+    ],
 
 ];

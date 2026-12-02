@@ -45,7 +45,29 @@
                 <strong>@lang('shop::app.ux.flow.step-2.title')</strong>
                 <span class="ux-flow__text">@lang('shop::app.ux.flow.step-2.text')</span>
 
-                <span class="ux-flow__pay" aria-hidden="true"><b class="is-yape">Yape</b><b>VISA</b><b>PayPal</b></span>
+                {{-- Brand marks drawn as inline SVG (brand colors), no external requests. --}}
+                <span class="ux-flow__pay">
+                    <span class="ux-pay ux-pay--yape" style="--i: 0" title="Yape" role="img" aria-label="Yape">
+                        <svg viewBox="0 0 60 38"><rect width="60" height="38" rx="7" fill="#742284"/><text x="30" y="25" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#fff" letter-spacing="-.4">yape</text><circle cx="47.5" cy="11" r="2.2" fill="#00D1B2"/></svg>
+                    </span>
+
+                    <span class="ux-pay" style="--i: 1" title="Visa" role="img" aria-label="Visa">
+                        <svg viewBox="0 0 60 38"><text x="30" y="25.5" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="17" font-weight="900" font-style="italic" fill="#1434CB" letter-spacing="-.3">VISA</text></svg>
+                    </span>
+
+                    <span class="ux-pay ux-pay--mc" style="--i: 2" title="Mastercard" role="img" aria-label="Mastercard">
+                        <svg viewBox="0 0 60 38"><circle class="mc-l" cx="24" cy="19" r="11" fill="#EB001B"/><circle class="mc-r" cx="36" cy="19" r="11" fill="#F79E1B"/><path class="mc-m" d="M30 9.8a11 11 0 0 1 0 18.4a11 11 0 0 1 0-18.4Z" fill="#FF5F00"/></svg>
+                    </span>
+
+                    <span class="ux-pay" style="--i: 3" title="PayPal" role="img" aria-label="PayPal">
+                        <svg viewBox="0 0 60 38"><text x="30" y="24.5" text-anchor="middle" font-family="Verdana, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" font-style="italic" letter-spacing="-.4"><tspan fill="#003087">Pay</tspan><tspan fill="#009CDE">Pal</tspan></text></svg>
+                    </span>
+                </span>
+
+                <span class="ux-flow__secure">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    @lang('shop::app.ux.flow.secure')
+                </span>
             </li>
 
             <li class="ux-flow__link" aria-hidden="true"><span></span><span></span></li>
@@ -59,9 +81,32 @@
                 <strong>@lang('shop::app.ux.flow.step-3.title')</strong>
                 <span class="ux-flow__text">@lang('shop::app.ux.flow.step-3.text')</span>
 
-                <span class="ux-flow__file" aria-hidden="true">
-                    <em>@lang('shop::app.ux.flow.file')</em>
-                    <span class="ux-flow__bar"><span></span></span>
+                {{-- Download demo: arrow drops into the file, 0→100 %, then "Listo" (6s cycle, lit at 4s). --}}
+                <span class="ux-dl" aria-hidden="true">
+                    <span class="ux-dl__file">
+                        <svg viewBox="0 0 40 48" fill="none">
+                            <path class="ux-dl__sheet" d="M6 3h20l11 11v29a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+                            <path class="ux-dl__fold" d="M26 3v9a2 2 0 0 0 2 2h9"/>
+                            <rect class="ux-dl__tag" x="8" y="29" width="18" height="10" rx="2.5"/>
+                            <text class="ux-dl__tagtxt" x="17" y="36.6" text-anchor="middle">ZIP</text>
+                            <g class="ux-dl__arrow"><path d="M20 9v11M15.5 16l4.5 4.5 4.5-4.5"/></g>
+                            <g class="ux-dl__check"><circle cx="31" cy="38" r="8"/><path d="m27.4 38 2.5 2.5 4.7-4.9"/></g>
+                        </svg>
+                    </span>
+
+                    <span class="ux-dl__body">
+                        <span class="ux-dl__row">
+                            <em>@lang('shop::app.ux.flow.file')</em>
+                            <span class="ux-dl__pct"></span>
+                        </span>
+
+                        <span class="ux-dl__bar"><span></span></span>
+
+                        <span class="ux-dl__state">
+                            <span class="is-loading">@lang('shop::app.ux.flow.downloading')</span>
+                            <span class="is-done">@lang('shop::app.ux.flow.ready')</span>
+                        </span>
+                    </span>
                 </span>
             </li>
         </ol>

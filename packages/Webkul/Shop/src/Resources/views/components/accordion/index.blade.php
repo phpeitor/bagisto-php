@@ -13,15 +13,16 @@
                     {{ $header->attributes->merge(['class' => 'flex cursor-pointer select-none items-center justify-between p-4']) }}
                     role="button"
                     tabindex="0"
+                    :aria-expanded="isOpen ? 'true' : 'false'"
                     @click="toggle"
+                    @keydown.enter.prevent="toggle"
+                    @keydown.space.prevent="toggle"
                 >
                     {{ $header }}
 
                     <span
                         v-bind:class="isOpen ? 'icon-arrow-up text-2xl' : 'icon-arrow-down text-2xl'"
-                        role="button"
-                        aria-label="Toggle accordion"
-                        tabindex="0"
+                        aria-hidden="true"
                     ></span>
                 </div>
             </template>

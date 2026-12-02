@@ -42,7 +42,7 @@ Route::group(['prefix' => 'api'], function () {
     Route::controller(ReviewController::class)->prefix('product/{id}')->group(function () {
         Route::get('reviews', 'index')->name('shop.api.products.reviews.index');
 
-        Route::post('review', 'store')->name('shop.api.products.reviews.store');
+        Route::post('review', 'store')->name('shop.api.products.reviews.store')->middleware('throttle:shop-review');
 
         Route::get('reviews/{review_id}/translate', 'translate')->name('shop.api.products.reviews.translate');
     });
@@ -95,7 +95,7 @@ Route::group(['prefix' => 'api'], function () {
      * Login routes.
      */
     Route::controller(CustomerController::class)->prefix('customer')->group(function () {
-        Route::post('login', 'login')->name('shop.api.customers.session.create');
+        Route::post('login', 'login')->name('shop.api.customers.session.create')->middleware('throttle:shop-login');
     });
 
     Route::group(['middleware' => ['customer'], 'prefix' => 'customer'], function () {

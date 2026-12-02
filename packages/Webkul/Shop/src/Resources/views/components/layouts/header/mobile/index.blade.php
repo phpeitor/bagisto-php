@@ -8,6 +8,9 @@
     $showWishlist = (bool) core()->getConfigData('customer.settings.wishlist.wishlist_option');
 @endphp
 
+<!-- Offer strip with the coupon (the desktop top bar is hidden on phones) -->
+<x-shop::layouts.header.offer class="ux-offer--strip lg:hidden" />
+
 <div class="flex flex-wrap gap-4 px-4 pt-6 pb-4 shadow-sm lg:hidden">
     <div class="flex items-center justify-between w-full">
         <!-- Left Navigation -->
@@ -215,6 +218,7 @@
                 class="block w-full rounded-xl border border-['#E3E3E3'] px-11 py-3.5 text-sm font-medium text-gray-900 max-md:rounded-lg max-md:px-10 max-md:py-3 max-md:font-normal max-sm:text-xs"
                 name="query"
                 value="{{ request('query') }}"
+                aria-label="@lang('shop::app.components.layouts.header.mobile.search-text')"
                 placeholder="@lang('shop::app.components.layouts.header.mobile.search-text')"
                 required
             >

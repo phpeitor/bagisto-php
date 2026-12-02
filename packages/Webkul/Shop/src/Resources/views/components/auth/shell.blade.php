@@ -1,8 +1,8 @@
 {{--
-    Shared shell for the customer sign-in / sign-up pages: animated brand panel
+    Shared shell for the customer sign-in / sign-up / forgot-password pages: animated brand panel
     on the left (hidden on small screens) and the form card on the right.
 
-    Usage: <x-shop::auth.shell mode="login|register"> ...form... </x-shop::auth.shell>
+    Usage: <x-shop::auth.shell mode="login|register|forgot"> ...form... </x-shop::auth.shell>
 
     All styles are plain CSS scoped under .auth-* (no new Tailwind classes, so
     the theme doesn't need to be rebuilt). Motion respects prefers-reduced-motion.
@@ -10,6 +10,9 @@
 @props([
     'mode' => 'login',
     'successRedirect' => null,
+    'successProvider' => null,
+    'successAvatar' => null,
+    'successCustomer' => null,
 ])
 
 @php
@@ -24,6 +27,28 @@
     $terminalLines = is_array($lines = trans($prefix.'.terminal')) ? $lines : [];
 
     $benefits = is_array($items = trans($prefix.'.benefits')) ? $items : [];
+
+    // trans() doesn't replace placeholders inside lists: fill :minutes (link lifetime) here.
+    $benefits = array_map(
+        fn ($item) => str_replace(':minutes', (string) config('auth.passwords.customers.expire', 60), $item),
+        $benefits
+    );
+
+    // Welcome panel after Google/GitHub (see SocialLogin LoginController + SessionController::index).
+    $socialName = $successProvider
+        ? trans('shop::app.customers.auth.social.providers.'.$successProvider)
+        : null;
+
+    if ($socialName === 'shop::app.customers.auth.social.providers.'.$successProvider) {
+        $socialName = ucfirst((string) $successProvider);
+    }
+
+    $socialFirstName = trim((string) ($successCustomer->first_name ?? ''));
+
+    $socialInitial = mb_strtoupper(mb_substr($socialFirstName ?: (string) ($successCustomer->email ?? '?'), 0, 1));
+
+    $socialToProfile = $successRedirect
+        && rtrim(parse_url($successRedirect, PHP_URL_PATH) ?? '', '/') === rtrim(parse_url(route('shop.customers.account.profile.index'), PHP_URL_PATH) ?? '', '/');
 @endphp
 
 <div
@@ -122,6 +147,120 @@
 
         <div class="auth-card" data-auth-card>
             {{ $slot }}
+
+            @if ($mode === 'login')
+                <!-- Social sign-in veil: "connecting" while leaving for Google/GitHub,
+                     "welcome" when coming back signed in. v-pre: customer names are not Vue templates. -->
+                @if ($successRedirect)
+                    <div
+                        class="auth-veil auth-veil--ok"
+                        data-auth-veil="ok"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                        v-pre
+                    >
+                        <div class="auth-veil__who">
+                            <span class="auth-veil__avatar" aria-hidden="true">
+                                <span>{{ $socialInitial }}</span>
+
+                                @if ($successAvatar)
+                                    <img
+                                        src="{{ $successAvatar }}"
+                                        alt=""
+                                        referrerpolicy="no-referrer"
+                                        onerror="this.remove()"
+                                    >
+                                @endif
+                            </span>
+
+                            @if ($successProvider && view()->exists('social_login::icons.'.$successProvider))
+                                <span class="auth-veil__provider" aria-hidden="true">
+                                    @include('social_login::icons.'.$successProvider)
+                                </span>
+                            @endif
+
+                            <svg class="auth-veil__ring" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle cx="60" cy="60" r="56"/>
+                            </svg>
+                        </div>
+
+                        @if ($socialName)
+                            <p class="auth-veil__kicker">
+                                @lang('shop::app.customers.auth.social.signed-with', ['provider' => $socialName])
+                            </p>
+                        @endif
+
+                        <h2 class="auth-veil__title">
+                            {{ $socialFirstName
+                                ? trans('shop::app.customers.auth.social.hello', ['name' => $socialFirstName])
+                                : trans('shop::app.customers.auth.social.hello-guest') }}
+                        </h2>
+
+                        <ol class="auth-veil__steps">
+                            @if ($socialName)
+                                <li style="--i: 0">
+                                    <span class="auth-veil__dot"></span>
+                                    @lang('shop::app.customers.auth.social.step-verified', ['provider' => $socialName])
+                                </li>
+                            @endif
+
+                            <li style="--i: 1">
+                                <span class="auth-veil__dot"></span>
+                                @lang('shop::app.customers.auth.social.step-session')
+                            </li>
+
+                            <li style="--i: 2" class="is-going">
+                                <span class="auth-veil__dot"></span>
+                                @lang($socialToProfile ? 'shop::app.customers.auth.social.step-profile' : 'shop::app.customers.auth.social.step-back')
+                            </li>
+                        </ol>
+
+                        <div class="auth-veil__bar" aria-hidden="true"><span></span></div>
+
+                        <a href="{{ $successRedirect }}" class="auth-veil__go" data-auth-veil-go>
+                            @lang('shop::app.customers.auth.social.go-now')
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6"/>
+                            </svg>
+                        </a>
+                    </div>
+                @else
+                    <div
+                        class="auth-veil auth-veil--wait"
+                        data-auth-veil="wait"
+                        data-title="@lang('shop::app.customers.auth.social.connecting')"
+                        data-text="@lang('shop::app.customers.auth.social.connecting-text')"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                        v-pre
+                    >
+                        <div class="auth-veil__who">
+                            <span class="auth-veil__icon" data-veil-icon aria-hidden="true"></span>
+
+                            <svg class="auth-veil__spin" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle cx="60" cy="60" r="56"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="auth-veil__title" data-veil-title></h2>
+
+                        <p class="auth-veil__text" data-veil-text></p>
+
+                        <div class="auth-veil__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+
+                        <p class="auth-veil__slow" data-veil-slow hidden>
+                            @lang('shop::app.customers.auth.social.slow')
+
+                            <button type="button" class="auth-link" data-veil-cancel>
+                                @lang('shop::app.customers.auth.social.cancel')
+                            </button>
+                        </p>
+                    </div>
+                @endif
+            @endif
         </div>
 
         <p class="auth-main__copy">
@@ -662,6 +801,231 @@
 
         .auth-main__copy { margin-top: 24px; font-size: 12px; color: #94A3B8; text-align: center; }
 
+        /* ---------- Social sign-in veil (connecting / welcome) ---------- */
+        .auth-card { position: relative; }
+
+        .auth-veil {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 40px 32px;
+            border-radius: inherit;
+            text-align: center;
+            background:
+                radial-gradient(120% 70% at 50% 0%, rgba(59, 91, 255, .08), transparent 60%),
+                #fff;
+            animation: auth-veil-in .35s var(--auth-ease) both;
+        }
+
+        .auth-veil[hidden] { display: none; }
+        .auth-card.has-veil > :not(.auth-veil) { visibility: hidden; }
+
+        @keyframes auth-veil-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .auth-veil__who {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 112px;
+            height: 112px;
+            margin-bottom: 14px;
+        }
+
+        .auth-veil__avatar,
+        .auth-veil__icon {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 88px;
+            height: 88px;
+            overflow: hidden;
+            border-radius: 9999px;
+            font-family: "DM Serif Display", serif;
+            font-size: 38px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--auth-accent), var(--auth-navy));
+            box-shadow: 0 14px 30px -16px rgba(6, 12, 59, .6);
+            animation: auth-pop .55s var(--auth-ease) .1s both;
+        }
+
+        .auth-veil__avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+        .auth-veil__icon { background: #fff; border: 1px solid #E4E7F0; box-shadow: 0 10px 24px -14px rgba(6, 12, 59, .45); }
+        .auth-veil__icon svg { width: 52px; height: 52px; }
+
+        .auth-veil__provider {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            background: #fff;
+            box-shadow: 0 4px 12px -4px rgba(6, 12, 59, .35);
+            animation: auth-pop .45s var(--auth-ease) .45s both;
+        }
+
+        .auth-veil__provider svg { width: 28px; height: 28px; }
+
+        @keyframes auth-pop {
+            from { opacity: 0; transform: scale(.6); }
+            to { opacity: 1; transform: none; }
+        }
+
+        /* Green ring that closes around the avatar (welcome) */
+        .auth-veil__ring,
+        .auth-veil__spin { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+
+        .auth-veil__ring circle,
+        .auth-veil__spin circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+
+        .auth-veil__ring circle {
+            stroke: #16A34A;
+            stroke-dasharray: 352;
+            stroke-dashoffset: 352;
+            animation: auth-ring .9s var(--auth-ease) .25s forwards;
+        }
+
+        @keyframes auth-ring { to { stroke-dashoffset: 0; } }
+
+        /* Spinning arc (connecting) */
+        .auth-veil__spin { animation: auth-spin 1.1s linear infinite; }
+        .auth-veil__spin circle { stroke: var(--auth-accent); stroke-dasharray: 90 262; }
+
+        .auth-veil__kicker {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #15803D;
+            animation: auth-rise .4s var(--auth-ease) .35s both;
+        }
+
+        .auth-card .auth-veil__title {
+            font-family: "DM Serif Display", serif;
+            font-size: 30px;
+            line-height: 1.15;
+            color: var(--auth-navy);
+            animation: auth-rise .45s var(--auth-ease) .45s both;
+        }
+
+        .auth-veil__text {
+            max-width: 340px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #64748B;
+            animation: auth-rise .45s var(--auth-ease) .2s both;
+        }
+
+        /* Steps: checked one after another, the last one keeps a spinner */
+        .auth-veil__steps {
+            display: grid;
+            gap: 10px;
+            margin: 18px 0 20px;
+            padding: 0;
+            list-style: none;
+            text-align: left;
+        }
+
+        .auth-veil__steps li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            color: #334155;
+            animation: auth-rise .4s var(--auth-ease) calc(.6s + var(--i) * .35s) both;
+        }
+
+        .auth-veil__dot {
+            position: relative;
+            flex: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: #DCFCE7;
+        }
+
+        .auth-veil__dot::after {
+            content: "";
+            position: absolute;
+            left: 7px;
+            top: 4px;
+            width: 7px;
+            height: 11px;
+            border: solid #15803D;
+            border-width: 0 2.4px 2.4px 0;
+            transform: rotate(45deg);
+        }
+
+        .auth-veil__steps li.is-going { font-weight: 600; color: var(--auth-navy); }
+        .auth-veil__steps li.is-going .auth-veil__dot { background: none; border: 2.4px solid #DBE2FF; border-top-color: var(--auth-accent); animation: auth-spin .8s linear infinite; }
+        .auth-veil__steps li.is-going .auth-veil__dot::after { content: none; }
+
+        .auth-veil__bar {
+            width: min(280px, 100%);
+            height: 4px;
+            overflow: hidden;
+            border-radius: 9999px;
+            background: #EEF1F8;
+        }
+
+        .auth-veil__bar span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--auth-accent), #16A34A);
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+
+        .auth-veil.is-running .auth-veil__bar span { transition: transform var(--veil-ms, 3200ms) linear; transform: scaleX(1); }
+
+        .auth-veil__go {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--auth-accent);
+        }
+
+        .auth-veil__go svg { width: 16px; height: 16px; transition: transform .2s var(--auth-ease); }
+        .auth-veil__go:hover svg { transform: translateX(3px); }
+        .auth-veil__go:focus-visible { outline: 2px solid var(--auth-accent); outline-offset: 3px; border-radius: 6px; }
+
+        .auth-veil__dots { display: flex; gap: 6px; margin-top: 14px; }
+        .auth-veil__dots i { width: 7px; height: 7px; border-radius: 9999px; background: var(--auth-accent); animation: auth-dots 1.2s ease-in-out infinite; }
+        .auth-veil__dots i:nth-child(2) { animation-delay: .15s; }
+        .auth-veil__dots i:nth-child(3) { animation-delay: .3s; }
+
+        @keyframes auth-dots {
+            0%, 80%, 100% { opacity: .25; transform: translateY(0); }
+            40% { opacity: 1; transform: translateY(-4px); }
+        }
+
+        .auth-veil__slow { margin-top: 18px; font-size: 14px; color: #64748B; animation: auth-rise .35s var(--auth-ease) both; }
+        .auth-veil__slow[hidden] { display: none; }
+        .auth-veil__slow .auth-link { margin-left: 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+        /* Social button that was clicked: lifted with a spinning border */
+        .auth-social a.is-connecting { position: relative; pointer-events: none; border-color: var(--auth-accent); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auth-veil__spin, .auth-veil__dots i, .auth-veil__steps li.is-going .auth-veil__dot { animation: none !important; }
+            .auth-veil__ring circle { stroke-dashoffset: 0; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .auth-shell *,
             .auth-shell *::before,
@@ -1169,9 +1533,75 @@
                 });
             });
 
+            /* ---------- Leaving for Google/GitHub: "connecting" veil ----------
+               The provider page can take a few seconds to open; without feedback the
+               icon looked dead. "Cancel" appears after SLOW_MS and stops the navigation. */
+            var veilSlowTimer = null;
+
+            function hideWaitVeil() {
+                var veil = document.querySelector('[data-auth-veil="wait"]');
+
+                clearTimeout(veilSlowTimer);
+
+                document.querySelectorAll('.auth-social a.is-connecting').forEach(function (link) {
+                    link.classList.remove('is-connecting');
+                });
+
+                if (veil) {
+                    veil.hidden = true;
+                    veil.closest('[data-auth-card]').classList.remove('has-veil');
+                }
+            }
+
+            document.addEventListener('click', function (event) {
+                var link = event.target.closest('.auth-social a[data-auth-provider]');
+
+                if (! link || event.ctrlKey || event.metaKey || event.shiftKey || event.button) {
+                    return;
+                }
+
+                var veil = document.querySelector('[data-auth-veil="wait"]');
+
+                if (! veil) {
+                    return;
+                }
+
+                var provider = link.getAttribute('data-auth-provider');
+                var icon = link.querySelector('svg');
+
+                link.classList.add('is-connecting');
+
+                veil.querySelector('[data-veil-title]').textContent = veil.dataset.title.replace(':provider', provider);
+                veil.querySelector('[data-veil-text]').textContent = veil.dataset.text.replace(':provider', provider);
+                veil.querySelector('[data-veil-icon]').innerHTML = icon ? icon.outerHTML : '';
+                veil.querySelector('[data-veil-slow]').hidden = true;
+
+                veil.closest('[data-auth-card]').classList.add('has-veil');
+                veil.hidden = false;
+
+                clearTimeout(veilSlowTimer);
+                veilSlowTimer = setTimeout(function () {
+                    veil.querySelector('[data-veil-slow]').hidden = false;
+                }, 6000);
+            });
+
+            document.addEventListener('click', function (event) {
+                if (event.target.closest('[data-veil-cancel]')) {
+                    window.stop();
+                    hideWaitVeil();
+                }
+            });
+
+            // Back button from Google restores the page from the bfcache with the veil on.
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    hideWaitVeil();
+                }
+            });
+
             // The layout mounts Vue on window "load" (registered after this script),
             // which replaces the #app DOM: start typing once the final node exists.
-            // Coming back from Google/GitHub already signed in: celebrate, then continue.
+            // Coming back from Google/GitHub already signed in: welcome panel + mascot, then continue.
             function socialSuccess() {
                 var shell = document.querySelector('[data-auth-success-redirect]');
 
@@ -1196,9 +1626,33 @@
                     button.disabled = true;
                 }
 
-                mascot.success().then(function () {
-                    window.location.assign(target);
-                });
+                var veil = document.querySelector('[data-auth-veil="ok"]');
+                var leaving = false;
+
+                var leave = function () {
+                    if (! leaving) {
+                        leaving = true;
+                        window.location.assign(target);
+                    }
+                };
+
+                if (veil) {
+                    var go = veil.querySelector('[data-auth-veil-go]');
+
+                    go.setAttribute('href', target);
+                    go.addEventListener('click', function () { leaving = true; });
+
+                    // The bar fills in about the time the mascot celebrates (3.2 s, less with reduced motion).
+                    veil.style.setProperty('--veil-ms', (reduceMotion ? 900 : 3200) + 'ms');
+                    veil.closest('[data-auth-card]').classList.add('has-veil');
+                    veil.hidden = false;
+
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () { veil.classList.add('is-running'); });
+                    });
+                }
+
+                mascot.success().then(leave);
 
                 return true;
             }

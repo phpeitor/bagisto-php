@@ -39,6 +39,7 @@
 
                     <x-shop::form.control-group.control
                         type="select"
+                        data-combo
                         name="country"
                         v-model="selectedCountry"
                         rules="{{ core()->isCountryRequired() ? 'required' : '' }}"
@@ -72,6 +73,7 @@
                         <template v-if="haveStates">
                             <x-shop::form.control-group.control
                                 type="select"
+                                data-combo
                                 name="state"
                                 rules="{{ core()->isStateRequired() ? 'required' : '' }}"
                                 :label="trans('shop::app.checkout.cart.summary.estimate-shipping.state')"

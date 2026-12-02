@@ -67,6 +67,12 @@ Breadcrumbs::for('reviews', function (BreadcrumbTrail $trail) {
     $trail->push(trans('shop::app.layouts.reviews'), route('shop.customers.account.reviews.index'));
 });
 
+// Home > My Account > GDPR
+Breadcrumbs::for('gdpr', function (BreadcrumbTrail $trail) {
+    $trail->parent('account');
+    $trail->push(trans('shop::app.customers.account.gdpr.index.title'), route('shop.customers.account.gdpr.index'));
+});
+
 // Home > My Account > Wishlist
 Breadcrumbs::for('wishlist', function (BreadcrumbTrail $trail) {
     $trail->parent('account');
@@ -95,4 +101,10 @@ Breadcrumbs::for('compare', function (BreadcrumbTrail $trail) {
 Breadcrumbs::for('product', function (BreadcrumbTrail $trail, $entity) {
     $trail->parent('home');
     $trail->push($entity->name ?? '', route('shop.product_or_category.index', $entity->url_key));
+});
+
+// Home > CMS page (Nosotros, Novedades, políticas...)
+Breadcrumbs::for('cms', function (BreadcrumbTrail $trail, $entity) {
+    $trail->parent('home');
+    $trail->push($entity->page_title ?? '', route('shop.cms.page', $entity->url_key));
 });

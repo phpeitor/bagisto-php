@@ -80,20 +80,12 @@
 
                     <!-- Empty Wishlist -->
                     <template v-else>
-                        <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                            <img
-                                class="max-md:h-[100px] max-md:w-[100px]"
-                                src="{{ bagisto_asset('images/wishlist.png') }}"
-                                alt="Empty wishlist"
-                            >
-
-                            <p
-                                class="text-xl max-md:text-sm"
-                                role="heading"
-                            >
-                                @lang('shop::app.customers.account.wishlist.empty')
-                            </p>
-                        </div>
+                        @include('shop::customers.account.partials.empty', [
+                            'icon'  => 'heart',
+                            'title' => trans('shop::app.customers.account.wishlist.empty'),
+                            'text'  => trans('shop::app.ux.account.empty-wishlist-text'),
+                            'cta'   => ['url' => route('shop.home.index'), 'label' => trans('shop::app.ux.account.explore')],
+                        ])
                     </template>
                 </template>
 

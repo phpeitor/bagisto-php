@@ -25,6 +25,7 @@ class ResetPasswordNotification extends ResetPassword
             ->view('shop::emails.customers.forgot-password', [
                 'userName' => $notifiable->name,
                 'token' => $this->token,
+                'email' => $notifiable->email,
             ]);
     }
 }
