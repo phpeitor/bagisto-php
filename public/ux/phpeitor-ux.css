@@ -576,6 +576,60 @@ header.sticky.ux-scrolled::before { opacity: 1; }
 .ux-ai-net .track { fill: var(--ux-line-soft); }
 .ux-ai-net .fill { fill: var(--ux-ink); }
 
+/* ---- 6b. Versión 3D (public/ux/ai-brain-3d.js: Three.js + GSAP). Reemplaza al SVG
+   cuando hay WebGL y no está activo «reducir movimiento». ---- */
+.ux-ai3d { position: absolute; inset: 0; visibility: hidden; font-family: var(--ux-mono); }
+.ux-ai3d canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ux-ai-net:has(.ux-ai3d) {
+    background:
+        radial-gradient(ellipse 46% 52% at 64.5% 47%, rgba(245, 78, 0, .07), transparent 70%),
+        radial-gradient(circle at 1px 1px, rgba(38, 37, 30, .09) 1px, transparent 0) 0 0 / 18px 18px,
+        var(--ux-canvas-soft);
+}
+
+.ux-ai3d__hud { position: absolute; top: 6.5%; left: 4.4%; width: 38%; min-width: 190px; pointer-events: none; }
+.ux-ai3d__status { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ux-muted); white-space: nowrap; }
+.ux-ai3d__status b { color: var(--ux-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ux-ai3d__live { width: 7px; height: 7px; border-radius: 50%; background: var(--ux-accent); box-shadow: 0 0 0 0 rgba(245, 78, 0, .5); animation: ux-ai3d-live 1.6s ease-out infinite; }
+.ux-ai3d__bar { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--ux-line-soft); overflow: hidden; }
+.ux-ai3d__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ux-ink), var(--ux-accent)); transform: scaleX(0); transform-origin: left; }
+.ux-ai3d__meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--ux-muted); font-variant-numeric: tabular-nums; }
+.ux-ai3d__spark { display: block; width: 100%; height: 28px; margin-top: 6px; overflow: visible; }
+.ux-ai3d__spark polyline { fill: none; stroke: var(--ux-accent); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ux-ai3d__ready { position: absolute; top: -2px; right: 0; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #FFF; background: var(--ux-accent); opacity: 0; transform: translateY(-4px); transition: opacity .35s ease, transform .35s ease; }
+.ux-ai3d.is-done .ux-ai3d__ready { opacity: 1; transform: none; }
+
+.ux-ai3d__inputs { position: absolute; top: 50%; left: 4.4%; display: flex; flex-direction: column; gap: 14px; transform: translateY(-46%); }
+.ux-ai3d__chip {
+    display: flex; align-items: center; gap: 10px; width: 132px; height: 36px; padding: 0 14px;
+    border: 1px solid var(--ux-line); border-radius: 10px; background: var(--ux-card);
+    font-size: 13px; font-weight: 500; color: var(--ux-ink); letter-spacing: .02em;
+    box-shadow: 0 1px 2px rgba(38, 37, 30, .04);
+    /* no transform here: GSAP moves the chips on entry, and a CSS transition on it fights GSAP */
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+.ux-ai3d__chip span { flex: 1; text-align: center; }
+.ux-ai3d__led { width: 6px; height: 6px; border-radius: 50%; background: var(--ux-line-strong); transition: background .2s ease, box-shadow .2s ease; }
+.ux-ai3d__inputs .ux-ai3d__chip { cursor: crosshair; }
+.ux-ai3d__chip.is-hot { border-color: rgba(245, 78, 0, .55); box-shadow: 0 0 0 3px rgba(245, 78, 0, .1), 0 6px 18px rgba(245, 78, 0, .14); }
+.ux-ai3d__chip.is-hot .ux-ai3d__led { background: var(--ux-accent); box-shadow: 0 0 8px rgba(245, 78, 0, .8); }
+
+.ux-ai3d__chip--out { position: absolute; bottom: 7.5%; left: calc(64.5% - 70px); width: 140px; height: 38px; justify-content: center; border: 0; border-radius: 12px; background: var(--ux-ink); color: #FFF; font-family: var(--ux-sans); font-size: 14px; }
+.ux-ai3d__chip--out.is-hot { background: var(--ux-accent); box-shadow: 0 8px 24px rgba(245, 78, 0, .35); }
+.ux-ai3d__acc { position: absolute; bottom: 9%; right: 4.4%; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ux-muted); font-variant-numeric: tabular-nums; }
+
+@keyframes ux-ai3d-live { 70% { box-shadow: 0 0 0 7px rgba(245, 78, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 78, 0, 0); } }
+
+@media (max-width: 520px) {
+    .ux-ai3d__chip { width: 96px; height: 30px; padding: 0 9px; gap: 6px; font-size: 11px; }
+    .ux-ai3d__inputs { gap: 9px; }
+    .ux-ai3d__chip--out { width: 112px; height: 32px; left: calc(64.5% - 56px); font-size: 12px; }
+    .ux-ai3d__hud { width: 52%; min-width: 0; }
+    .ux-ai3d__status { font-size: 10px; }
+    .ux-ai3d__spark, .ux-ai3d__acc, .ux-ai3d__meta { display: none; }
+    .ux-ai3d__inputs { top: 56%; }
+}
+
 /* =====================================================================
  * 7. Store theme
  * ===================================================================== */

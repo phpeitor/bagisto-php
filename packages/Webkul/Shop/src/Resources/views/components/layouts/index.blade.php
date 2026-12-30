@@ -205,8 +205,10 @@
 
         {!! view_render_event('bagisto.shop.layout.vue-app-mount.after') !!}
 
+        {{-- data-ai3d: 3D brain module, loaded by phpeitor-ux.js only when its section is near --}}
         <script
             src="{{ asset('ux/phpeitor-ux.js') }}?v={{ @filemtime(public_path('ux/phpeitor-ux.js')) }}"
+            data-ai3d="{{ asset('ux/ai-brain-3d.js') }}?v={{ @filemtime(public_path('ux/ai-brain-3d.js')) }}"
             defer
         ></script>
 

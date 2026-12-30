@@ -7,6 +7,8 @@
     'use strict';
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // URL (with ?v=) of the lazily loaded 3D brain, given by the layout on this <script>.
+    var ai3dSrc = (document.currentScript && document.currentScript.getAttribute('data-ai3d')) || '';
 
     /* ---------- 1. Logo sweep: once on load / when visible, again on hover ---------- */
     function trace(svg) {
@@ -459,6 +461,13 @@
 
         document.addEventListener('visibilitychange', sync);
 
+        // The 3D version (ai-brain-3d.js) stops this one when it takes over.
+        box._uxSvgStop = function () {
+            visible = false;
+            sync();
+            document.removeEventListener('visibilitychange', sync);
+        };
+
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (entries) {
                 visible = entries[0].isIntersecting;
@@ -470,8 +479,47 @@
         }
     }
 
+    /* 3D brain (Three.js + GSAP, public/ux/ai-brain-3d.js, ~0.6 MB): loaded only when the
+     * section comes near the screen, with WebGL and without «reduce motion». The SVG above
+     * is drawn first and stays as the fallback if the module or WebGL fail. */
+    var ai3d = null;
+
+    function webgl() {
+        try {
+            var c = document.createElement('canvas');
+
+            return !! (window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function upgradeAiNet(box) {
+        if (box.dataset.ux3dPending || reduceMotion || ! ai3dSrc || ! ('IntersectionObserver' in window) || ! webgl()) {
+            return;
+        }
+
+        box.dataset.ux3dPending = '1';
+
+        var io = new IntersectionObserver(function (entries) {
+            if (! entries[0].isIntersecting) {
+                return;
+            }
+
+            io.disconnect();
+
+            ai3d = ai3d || import(ai3dSrc);
+            ai3d.then(function (mod) { mod.default(box); }).catch(function () { /* SVG stays */ });
+        }, { rootMargin: '400px 0px' });
+
+        io.observe(box);
+    }
+
     function bindAiNets() {
-        document.querySelectorAll('[data-ux-ai-net]').forEach(buildAiNet);
+        document.querySelectorAll('[data-ux-ai-net]').forEach(function (box) {
+            buildAiNet(box);
+            upgradeAiNet(box);
+        });
     }
 
     /* ---------- 7. Tooltips instead of native title ----------
