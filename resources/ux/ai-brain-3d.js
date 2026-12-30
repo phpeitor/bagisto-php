@@ -24,6 +24,7 @@ import {
     Mesh,
     MeshBasicMaterial,
     PerspectiveCamera,
+    RingGeometry,
     Points,
     Scene,
     ShaderMaterial,
@@ -136,6 +137,8 @@ const POINTS_VS = /* glsl */`
     uniform float uWave;
     uniform float uSize;
     uniform float uPixelRatio;
+    uniform float uGlow;
+    uniform float uBurst;
     attribute vec3 aScatter;
     attribute float aRand;
     attribute float aSurface;
@@ -148,12 +151,15 @@ const POINTS_VS = /* glsl */`
         p = 1.0 - pow(1.0 - p, 3.0);
         vec3 pos = mix(aScatter, position, p);
         pos += normalize(position + 0.0001) * sin(uTime * 1.6 + aRand * 40.0) * 0.008 * aSurface;
+        // Final del entrenamiento: estallido hacia afuera que vuelve a su lugar
+        pos += normalize(position + 0.0001) * uBurst * (0.25 + aRand * 0.55);
 
         // Onda de «época»: un anillo que sale del núcleo y enciende la corteza
         float d = length(position);
         float band = smoothstep(0.18, 0.0, abs(d - uWave));
         float twinkle = smoothstep(0.994, 1.0, sin(uTime * 0.9 + aRand * 600.0));
-        vHeat = max(band, twinkle * 0.8);
+        float glow = uGlow * (0.55 + 0.45 * sin(uTime * 5.0 + aRand * 12.0 + position.y * 4.0));
+        vHeat = max(max(band, twinkle * 0.8), glow * mix(0.6, 1.0, aSurface));
         vAlpha = mix(0.0, mix(0.38, 0.72, aSurface), p);
 
         vec4 mv = modelViewMatrix * vec4(pos, 1.0);
@@ -214,8 +220,8 @@ export default function mount(box) {
 
     const en = /^en/i.test(document.documentElement.lang || '');
     const T = en
-        ? { epoch: 'Epoch', loss: 'loss', acc: 'accuracy', ready: 'Model ready' }
-        : { epoch: 'Época', loss: 'pérdida', acc: 'precisión', ready: 'Modelo listo' };
+        ? { epoch: 'Epoch', loss: 'loss', acc: 'accuracy', ready: 'Model ready', deployed: 'deployed' }
+        : { epoch: 'Época', loss: 'pérdida', acc: 'precisión', ready: 'Modelo listo', deployed: 'desplegado' };
     const inputs = (box.dataset.inputs || 'WhatsApp,CRM,Ventas,Reportes').split(',').slice(0, 5).map((s) => s.trim());
     const output = box.dataset.output || 'Agente IA';
     const status = box.dataset.status || (en ? 'Training model' : 'Entrenando modelo');
@@ -261,7 +267,10 @@ export default function mount(box) {
     });
     const outChip = h('div', 'ux-ai3d__chip ux-ai3d__chip--out', stage);
 
+    h('i', 'ux-ai3d__check', outChip);
     h('span', '', outChip, output);
+
+    const deployedEl = h('small', 'ux-ai3d__deployed', outChip, T.deployed);
 
     const accEl = h('div', 'ux-ai3d__acc', stage, T.acc + ' 0%');
 
@@ -316,6 +325,8 @@ export default function mount(box) {
             uWave: { value: -1 },
             uSize: { value: small ? 13 : 15 },
             uPixelRatio: { value: 1 },
+            uGlow: { value: 0 },
+            uBurst: { value: 0 },
             uInk: { value: INK },
             uAccent: { value: ACCENT },
         },
@@ -530,8 +541,8 @@ export default function mount(box) {
 
     function corePulse(strength) {
         gsap.fromTo(core.scale, { x: 1 + 0.35 * strength, y: 1 + 0.35 * strength, z: 1 + 0.35 * strength },
-            { x: 1, y: 1, z: 1, duration: 0.7, ease: 'elastic.out(1, .45)', overwrite: true });
-        gsap.fromTo(halo.material, { opacity: 0.95 }, { opacity: 0.55, duration: 0.9, ease: 'power2.out', overwrite: true });
+            { x: 1, y: 1, z: 1, duration: 0.7, ease: 'elastic.out(1, .45)', overwrite: 'auto' });
+        gsap.fromTo(halo.material, { opacity: 0.95 }, { opacity: 0.55, duration: 0.9, ease: 'power2.out', overwrite: 'auto' });
         pumping = 1;
     }
 
@@ -539,7 +550,7 @@ export default function mount(box) {
     function feed(i) {
         const chip = chips[i];
 
-        if (! chip || ! visible) return;
+        if (! chip || ! visible || celebrating) return;
 
         chip.classList.add('is-hot');
         setTimeout(() => chip.classList.remove('is-hot'), 500);
@@ -576,7 +587,7 @@ export default function mount(box) {
     chips.forEach((c, i) => c.addEventListener('pointerenter', () => feed(i)));
 
     /* ---- Entrenamiento: épocas, pérdida y precisión ---- */
-    const EPOCHS = 50;
+    const EPOCHS = Math.max(2, parseInt(box.dataset.epochs, 10) || 50);
     const train = { epoch: 0, pct: 0, loss: 2.31, acc: 0 };
     const losses = [];
 
@@ -596,12 +607,14 @@ export default function mount(box) {
     }
 
     function epoch() {
-        if (! running) return;
+        if (! running || celebrating) return;
 
         const e = losses.length + 1;
         // Curva de pérdida que baja con algo de ruido, y precisión que sube hasta ~97 %
-        const loss = 0.06 + 2.25 * Math.exp(-e / 9) + (Math.random() - 0.5) * 0.05;
-        const acc = Math.min(97.8, 100 * (1 - Math.exp(-e / 10)) - Math.random() * 1.2);
+        // (proporcional al total de épocas, así siempre cierra en ~97 %)
+        const f = e / EPOCHS;
+        const loss = 0.06 + 2.25 * Math.exp(-f * 5.5) + (Math.random() - 0.5) * 0.04;
+        const acc = e >= EPOCHS ? 97.2 + Math.random() * 0.6 : Math.min(97.8, 100 * (1 - Math.exp(-f * 5)) - Math.random() * 1.2);
 
         losses.push(Math.max(0.04, loss));
         drawSpark();
@@ -622,21 +635,107 @@ export default function mount(box) {
         emit();
 
         if (e >= EPOCHS) {
-            // Fin: «Modelo listo» un momento y vuelve a empezar
-            stage.classList.add('is-done');
-            timers.push(setTimeout(() => {
-                stage.classList.remove('is-done');
-                losses.length = 0;
-                gsap.set(train, { epoch: 0, pct: 0, loss: 2.31, acc: 0 });
-                renderHud();
-                drawSpark();
-                schedule();
-            }, 3200));
+            celebrate();
 
             return;
         }
 
         schedule();
+    }
+
+    /* ---- 100 %: el modelo «se gradúa» ----
+     * 1) la red se enciende en cascada desde el núcleo y la corteza brilla;
+     * 2) dos aros de onda expansiva, giro completo con latido y chispas;
+     * 3) «Modelo listo» + «Agente IA ✓ desplegado»;
+     * 4) el cerebro se deshace en partículas y se vuelve a armar (nuevo ciclo).
+     * Es una línea de tiempo de GSAP: termina aunque se salga de la pantalla a la mitad. */
+    let celebrating = false;
+    const rings = [0, 1].map(() => {
+        const m = new Mesh(new RingGeometry(0.92, 1, 64), new MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0, depthWrite: false }));
+
+        m.visible = false;
+        pivot.add(m); // en el pivote: mira siempre a la cámara aunque el cerebro gire
+
+        return m;
+    });
+    const sparkMats = [];
+
+    function sparks(n) {
+        brain.updateMatrixWorld();
+
+        const origin = new Vector3().applyMatrix4(core.matrixWorld);
+
+        for (let i = 0; i < n; i++) {
+            const mat = sparkMats[i] || (sparkMats[i] = new SpriteMaterial({ map: tex, color: i % 3 ? ACCENT : GOLD, transparent: true, blending: AdditiveBlending, depthWrite: false }));
+            const s = sprite(0.07 + Math.random() * 0.08, mat);
+            const dir = new Vector3(Math.random() - 0.5, Math.random() - 0.3, Math.random() - 0.5).normalize();
+            const dist = 1.1 + Math.random() * 1.3;
+
+            mat.opacity = 1;
+            s.position.copy(origin);
+            scene.add(s);
+            gsap.to(s.position, { x: origin.x + dir.x * dist, y: origin.y + dir.y * dist - 0.35, z: origin.z + dir.z * dist, duration: 1.3 + Math.random() * 0.6, ease: 'power3.out' });
+            gsap.to(mat, { opacity: 0, duration: 1.5, delay: 0.4, ease: 'power1.in', onComplete: () => release(s) });
+        }
+    }
+
+    function celebrate() {
+        celebrating = true;
+
+        const u = pMat.uniforms;
+        const order = neurons.map((n, i) => i).sort((a, b) => neurons[a].length() - neurons[b].length());
+        const tl = gsap.timeline({
+            onComplete() {
+                celebrating = false;
+                losses.length = 0;
+                gsap.set(train, { epoch: 0, pct: 0, loss: 2.31, acc: 0 });
+                renderHud();
+                drawSpark();
+
+                if (running) {
+                    feedLoop();
+                    schedule();
+                }
+            },
+        });
+
+        // 1) Cascada por la red (cada neurona enciende sus conexiones) + brillo de la corteza
+        tl.add(() => {
+            order.forEach((ni, rank) => {
+                setTimeout(() => adj[ni].forEach((k) => { heat[k] = 1; }), rank * 9);
+            });
+        }, 0.3)
+            .to(u.uGlow, { value: 1, duration: 0.9, ease: 'power2.out' }, 0.3)
+
+        // 2) Onda expansiva, latido, giro y chispas
+            .add(() => {
+                corePulse(1.6);
+                sparks(small ? 22 : 40);
+                rings.forEach((r, i) => {
+                    r.visible = true;
+                    gsap.fromTo(r.scale, { x: 0.15, y: 0.15, z: 0.15 }, { x: 2, y: 2, z: 2, duration: 1.4, delay: i * 0.22, ease: 'power2.out' });
+                    gsap.fromTo(r.material, { opacity: 0.75 }, { opacity: 0, duration: 1.4, delay: i * 0.22, ease: 'power1.in', onComplete: () => { r.visible = false; } });
+                });
+            }, 1.1)
+            .to(u.uBurst, { value: 0.32, duration: 0.35, ease: 'power3.out' }, 1.1)
+            .to(u.uBurst, { value: 0, duration: 1.1, ease: 'elastic.out(1, .4)' }, 1.45)
+            .to(brain.rotation, { y: '+=' + Math.PI * 2, duration: 1.8, ease: 'power3.inOut' }, 1.1)
+
+        // 3) Modelo listo y agente desplegado
+            .add(() => { stage.classList.add('is-done'); outChip.classList.add('is-deployed'); }, 1.3)
+            .fromTo(outChip.querySelector('.ux-ai3d__check'), { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(3)' }, 1.4)
+            .fromTo(deployedEl, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 1.55)
+            .to(u.uGlow, { value: 0, duration: 1.2, ease: 'power1.inOut' }, 2.6)
+
+        // 4) Se deshace y vuelve a armarse para el siguiente entrenamiento
+            .add(() => { stage.classList.remove('is-done'); outChip.classList.remove('is-deployed'); }, 4.6)
+            .to(deployedEl, { autoAlpha: 0, duration: 0.3 }, 4.6)
+            .to(lMat.uniforms.uOpacity, { value: 0, duration: 0.6 }, 4.6)
+            .to(core.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.6, ease: 'back.in(2)', overwrite: 'auto' }, 4.6)
+            .to(u.uProgress, { value: 0, duration: 1.3, ease: 'power2.in' }, 4.7)
+            .to(u.uProgress, { value: 1, duration: 2, ease: 'power2.inOut' }, 6.1)
+            .to(lMat.uniforms.uOpacity, { value: 1, duration: 1 }, 7.2)
+            .to(core.scale, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'back.out(2.2)' }, 7.4);
     }
 
     const timers = [];
