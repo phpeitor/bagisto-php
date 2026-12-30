@@ -212,6 +212,13 @@
                                             </p>
                                         </div>
 
+                                        <!-- Descargable: no maneja stock, se limita por «Descarga permitida» en cada enlace -->
+                                        <div v-else-if="record.type === 'downloadable'">
+                                            <p class="text-xs text-gray-600 dark:text-gray-300 sm:text-sm">
+                                                <span class="text-blue-600">@lang('admin::app.catalog.products.index.datagrid.downloadable')</span>
+                                            </p>
+                                        </div>
+
                                         <div v-else>
                                             <p
                                                 class="text-xs text-gray-600 dark:text-gray-300 sm:text-sm"
@@ -321,6 +328,13 @@
                                 <div v-if="['configurable', 'bundle', 'grouped' , 'booking'].includes(record.type)">
                                     <p class="text-gray-600 dark:text-gray-300">
                                         <span class="text-red-600">N/A</span>
+                                    </p>
+                                </div>
+
+                                <!-- Descargable: no maneja stock, se limita por «Descarga permitida» en cada enlace -->
+                                <div v-else-if="record.type === 'downloadable'">
+                                    <p class="text-gray-600 dark:text-gray-300">
+                                        <span class="text-blue-600">@lang('admin::app.catalog.products.index.datagrid.downloadable')</span>
                                     </p>
                                 </div>
 
