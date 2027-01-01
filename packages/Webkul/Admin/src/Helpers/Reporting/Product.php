@@ -170,12 +170,26 @@ class Product extends AbstractReporting
      */
     public function getStockThresholdProducts($limit = null): EloquentCollection
     {
+        /**
+         * Solo productos que manejan stock: se excluyen los tipos sin inventario
+         * (descargable, virtual, reserva), cuyo límite es otro (p. ej. descargas permitidas).
+         */
+        $nonStockableTypes = collect(config('product_types'))
+            ->filter(fn ($type) => ! app($type['class'])->isStockable())
+            ->keys()
+            ->all();
+
         return $this->productInventoryRepository
             ->resetModel()
             ->with(['product', 'product.attribute_family', 'product.attribute_values', 'product.images'])
             ->leftJoin('product_channels', 'product_inventories.product_id', '=', 'product_channels.product_id')
             ->select('*', DB::raw('SUM(qty) as total_qty'))
             ->whereIn('channel_id', $this->channelIds)
+            ->whereHas('product', fn ($query) => $query
+                ->whereNotIn('type', $nonStockableTypes)
+                // Solo productos activos: los desactivados no se venden, no interesa su stock.
+                ->whereHas('product_flats', fn ($flat) => $flat->where('status', 1))
+            )
             ->groupBy('product_inventories.product_id')
             ->orderBy('total_qty', 'ASC')
             ->limit($limit)

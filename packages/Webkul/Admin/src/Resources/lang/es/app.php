@@ -822,6 +822,7 @@ return [
                     'mass-delete-success' => 'Productos seleccionados eliminados exitosamente',
                     'mass-update-success' => 'Productos seleccionados actualizados exitosamente',
                     'name' => 'Nombre',
+                    'downloadable' => 'Descargable',
                     'out-of-stock' => 'Agotado',
                     'price' => 'Precio',
                     'product-image' => 'Imagen del producto',
